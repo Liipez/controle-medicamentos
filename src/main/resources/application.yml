@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: controle-medicamentos
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/medicamentos}
+    username: ${DATABASE_USERNAME:medicamentos}
+    password: ${DATABASE_PASSWORD:medicamentos}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # o schema é do Flyway; o Hibernate só confere
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true             # erros no formato padrão RFC 9457
+
+server:
+  error:
+    include-message: never      # não vaza detalhes internos em erros
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  agendamento:
+    habilitado: true
+  doses:
+    janela-dias: 7                # doses ficam criadas sempre até 7 dias à frente
+    cron-geracao: "0 15 3 * * *"  # todo dia às 03:15 (horário de Brasília)
+  termos:
+    versao: "2026-11"           # versão dos termos aceita no cadastro (gravada no consentimento)
+  seguranca:
+    jwt-validade: PT8H          # o token vale 8 horas
+    # Base64 de no mínimo 32 bytes aleatórios. Gere com: openssl rand -base64 32
+    jwt-segredo: ${JWT_SEGREDO}
+  criptografia:
+    # Base64 de exatamente 32 bytes (AES-256). Gere com: openssl rand -base64 32
+    # Trocar esta chave torna ilegíveis os dados já cifrados.
+    chave: ${CRIPTOGRAFIA_CHAVE}

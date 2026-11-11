@@ -1,0 +1,7 @@
+app:
+  agendamento:
+    habilitado: false
+  seguranca:
+    jwt-segredo: dGVzdGUtc2VncmVkby1qd3QtY29tLTMyLWJ5dGVzLW91LW1haXMh
+  criptografia:
+    chave: dGVzdGUtY2hhdmUtYWVzLTI1Ni1jb20tMzJieXRlcyE=

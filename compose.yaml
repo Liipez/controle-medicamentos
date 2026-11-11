@@ -1,0 +1,22 @@
+# Banco local para desenvolvimento:
+#   docker compose up -d
+#   SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medicamentos
+      POSTGRES_USER: medicamentos
+      POSTGRES_PASSWORD: medicamentos
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medicamentos -d medicamentos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

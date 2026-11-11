@@ -1,0 +1,43 @@
+package br.com.controlemedicamentos.dose;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public interface DoseRepository extends JpaRepository<Dose, UUID> {
+
+    /**
+     * Geração idempotente: se a dose (posologia, horário) já existe, não faz nada.
+     * Rodar o job duas vezes nunca duplica dose.
+     *
+     * @return 1 se inseriu, 0 se já existia
+     */
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            INSERT INTO dose (id, posologia_id, paciente_id, agendada_para, quantidade, status, versao, criado_em, atualizado_em)
+            VALUES (gen_random_uuid(), CAST(:posologiaId AS uuid), CAST(:pacienteId AS uuid), :agendadaPara, :quantidade, 'PENDENTE', 0, now(), now())
+            ON CONFLICT (posologia_id, agendada_para) DO NOTHING
+            """)
+    int inserirSeNaoExistir(@Param("posologiaId") UUID posologiaId,
+                            @Param("pacienteId") UUID pacienteId,
+                            @Param("agendadaPara") Instant agendadaPara,
+                            @Param("quantidade") BigDecimal quantidade);
+
+    /** Pendentes até {@code limite}: base dos jobs de lembrete e de dose perdida. */
+    @Query("""
+            select d from Dose d join fetch d.posologia
+            where d.status = br.com.controlemedicamentos.dose.StatusDose.PENDENTE
+              and d.agendadaPara <= :limite
+            order by d.agendadaPara
+            """)
+    List<Dose> findPendentesAte(@Param("limite") Instant limite);
+
+    /** Histórico / painel de adesão. */
+    List<Dose> findByPacienteIdAndAgendadaParaBetweenOrderByAgendadaPara(UUID pacienteId, Instant de, Instant ate);
+}

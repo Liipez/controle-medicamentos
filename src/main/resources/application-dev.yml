@@ -1,0 +1,11 @@
+# Perfil local: SPRING_PROFILES_ACTIVE=dev, com o banco do compose.yaml.
+# Chaves de DESENVOLVIMENTO; em produção venham de variáveis de ambiente.
+app:
+  seguranca:
+    jwt-segredo: ZGV2LXNvbWVudGUtbmFvLXVzZS1lbS1wcm9kdWNhby0zMmJ5dGVzIQ==
+  criptografia:
+    chave: ZGV2LWNoYXZlLWFlcy0yNTYtbmFvLXVzYXItcHJvZCE=
+
+logging:
+  level:
+    org.hibernate.SQL: debug
