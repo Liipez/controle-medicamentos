@@ -1,0 +1,47 @@
+# Blueprint do Render (https://render.com): cria o banco e o app com um clique.
+# Passo a passo em docs/deploy.md.
+databases:
+  - name: medicamentos-db
+    plan: free
+    databaseName: medicamentos
+    user: medicamentos
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: controle-medicamentos
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: medicamentos-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: medicamentos-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: medicamentos-db, property: database }
+      - key: DATABASE_USERNAME
+        fromDatabase: { name: medicamentos-db, property: user }
+      - key: DATABASE_PASSWORD
+        fromDatabase: { name: medicamentos-db, property: password }
+      # Gerados pelo Render (32 bytes aleatórios em Base64). Nunca troque a CRIPTOGRAFIA_CHAVE
+      # depois que houver dados: as observações dos pacientes ficariam ilegíveis.
+      - key: JWT_SEGREDO
+        generateValue: true
+      - key: CRIPTOGRAFIA_CHAVE
+        generateValue: true
+      # E-mail: preencha no painel do Render (veja docs/deploy.md). Sem isso o app funciona,
+      # só não envia avisos por e-mail.
+      - key: EMAIL_HABILITADO
+        value: "false"
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false

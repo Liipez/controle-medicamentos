@@ -2,7 +2,8 @@ spring:
   application:
     name: controle-medicamentos
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/medicamentos}
+    # Ou a URL inteira (DATABASE_URL), ou as partes (é como o Render entrega: veja render.yaml)
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:medicamentos}}
     username: ${DATABASE_USERNAME:medicamentos}
     password: ${DATABASE_PASSWORD:medicamentos}
   jpa:
@@ -35,6 +36,8 @@ spring:
       mail.smtp.timeout: 5000
 
 server:
+  port: ${PORT:8080}             # o servidor de hospedagem escolhe a porta
+  forward-headers-strategy: framework   # atrás do proxy HTTPS do Render, gera links com https://
   error:
     include-message: never      # não vaza detalhes internos em erros
 

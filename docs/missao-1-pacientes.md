@@ -37,10 +37,11 @@ revelaria que aquele paciente existe.
 | Entidade `Paciente` | `paciente/Paciente.java` |
 | Criar o vínculo de responsável | `VinculoCuidado.responsavel(...)` |
 | Buscar pacientes visíveis | `PacienteRepository.findVisiveisPor(...)` |
-| Checar se tem vínculo | `VinculoCuidadoRepository.findByUsuarioIdAndPacienteIdAndStatus(...)` |
+| Checar se tem vínculo (já devolve 404) | `AcessoPacienteService.exigirAcesso(usuarioId, pacienteId)` |
 | ID de quem está logado | `UsuarioLogado.id(jwt)` |
-| Exemplo de controller + service + DTO | pacote `auth/` |
-| Exemplo de teste de API | `auth/AuthIT.java` |
+| Exemplo de controller + service + DTO | pacote `posologia/` (o mais parecido com o seu) |
+| Exemplo de teste de API | `posologia/PosologiaApiIT.java` |
+| Montar dados de teste rápido | `Cenario` (em `src/test`) |
 
 ## O que você vai criar
 Sugestão, todos no pacote `paciente/`:
