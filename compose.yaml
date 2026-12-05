@@ -1,6 +1,9 @@
-# Banco local para desenvolvimento:
+# Ambiente local de desenvolvimento:
 #   docker compose up -d
 #   SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+#
+# Mailpit é uma "caixa de correio de teste": nenhum e-mail sai de verdade.
+# Veja os e-mails enviados pelo app em http://localhost:8025
 services:
   postgres:
     image: postgres:16-alpine
@@ -17,6 +20,12 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"   # SMTP: o app envia para cá
+      - "8025:8025"   # site para ler os e-mails
 
 volumes:
   pgdata:

@@ -63,6 +63,12 @@
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
 
+        <!-- Envio de e-mails (avisos e lembretes) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Agendamento sem duplicar entre instâncias -->
         <dependency>
             <groupId>net.javacrumbs.shedlock</groupId>

@@ -6,6 +6,18 @@ app:
   criptografia:
     chave: ZGV2LWNoYXZlLWFlcy0yNTYtbmFvLXVzYXItcHJvZCE=
 
+  notificacoes:
+    email:
+      habilitado: true          # envia para o Mailpit do compose (http://localhost:8025)
+
+spring:
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
 logging:
   level:
-    org.hibernate.SQL: debug
+    org.hibernate.SQL: info
