@@ -61,14 +61,18 @@ public class TextosNotificacao {
     private Texto estoqueBaixo(Medicamento med) {
         Paciente paciente = med.getPaciente();
         Estoque estoque = consultaEstoque.estoqueDe(med);
-        String restante = estoque == null ? "pouco" : quantidade(estoque.getQuantidade(), med);
-        String dias = consultaEstoque.diasRestantes(med)
-                .map(d -> " (cerca de " + d + (d == 1 ? " dia" : " dias") + ")")
-                .orElse("");
+        String situacao;
+        if (estoque == null || estoque.getQuantidade().signum() == 0) {
+            situacao = "acabou";
+        } else {
+            String dias = consultaEstoque.diasRestantes(med)
+                    .map(d -> d == 0 ? " (acaba hoje)" : " (cerca de " + d + (d == 1 ? " dia" : " dias") + ")")
+                    .orElse("");
+            situacao = "está acabando: restam " + quantidade(estoque.getQuantidade(), med) + dias;
+        }
         return new Texto(
                 "📦 Estoque acabando: " + med.getNome() + " de " + paciente.getNome(),
-                "O estoque de " + med.getNome() + " de " + paciente.getNome() + " está acabando: restam "
-                        + restante + dias + ".\n\n"
+                "O estoque de " + med.getNome() + " de " + paciente.getNome() + " " + situacao + ".\n\n"
                         + "Providencie uma nova caixa e registre a entrada no app.");
     }
 
