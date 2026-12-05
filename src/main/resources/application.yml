@@ -17,6 +17,9 @@ spring:
     enabled: true
   jackson:
     time-zone: UTC
+    serialization:
+      # Datas com fuso (OffsetDateTime) saem no fuso em que foram montadas, ex.: o do paciente
+      write-dates-with-context-time-zone: false
   mvc:
     problemdetails:
       enabled: true             # erros no formato padrão RFC 9457

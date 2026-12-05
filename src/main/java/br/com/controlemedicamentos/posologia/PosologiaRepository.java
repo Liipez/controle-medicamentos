@@ -19,4 +19,6 @@ public interface PosologiaRepository extends JpaRepository<Posologia, UUID> {
     List<Posologia> findPrecisandoGerarDosesAte(@Param("limite") Instant limite);
 
     List<Posologia> findByMedicamentoIdAndAtivaTrue(UUID medicamentoId);
+
+    List<Posologia> findByMedicamentoIdOrderByAtivaDescDataInicioDesc(UUID medicamentoId);
 }

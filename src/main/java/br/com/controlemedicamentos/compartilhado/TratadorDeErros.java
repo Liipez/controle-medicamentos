@@ -33,6 +33,16 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.UNAUTHORIZED, "Não autorizado", e.getMessage());
     }
 
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    ProblemDetail naoEncontrado(RecursoNaoEncontradoException e) {
+        return problema(HttpStatus.NOT_FOUND, "Não encontrado", e.getMessage());
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    ProblemDetail acessoNegado(AcessoNegadoException e) {
+        return problema(HttpStatus.FORBIDDEN, "Acesso negado", e.getMessage());
+    }
+
     @ExceptionHandler(RegraNegocioException.class)
     ProblemDetail regraNegocio(RegraNegocioException e) {
         return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio violada", e.getMessage());

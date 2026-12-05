@@ -50,6 +50,32 @@ public interface DoseRepository extends JpaRepository<Dose, UUID> {
             """)
     List<Dose> findPendentesEntre(@Param("de") Instant de, @Param("ate") Instant ate);
 
+    /** Próximas doses pendentes de uma posologia (para mostrar logo após cadastrar). */
+    List<Dose> findTop5ByPosologiaIdAndStatusAndAgendadaParaGreaterThanEqualOrderByAgendadaPara(
+            UUID posologiaId, StatusDose status, Instant aPartirDe);
+
+    /** Ao encerrar uma posologia, as doses futuras ainda não registradas deixam de existir. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            delete from Dose d
+            where d.posologia.id = :posologiaId
+              and d.status = br.com.controlemedicamentos.dose.StatusDose.PENDENTE
+              and d.agendadaPara > :agora
+            """)
+    int excluirPendentesFuturas(@Param("posologiaId") UUID posologiaId, @Param("agora") Instant agora);
+
+    /** Doses de um paciente num período, com posologia e medicamento (relatório). */
+    @Query("""
+            select d from Dose d
+              join fetch d.posologia p
+              join fetch p.medicamento
+            where d.paciente.id = :pacienteId
+              and d.agendadaPara >= :de and d.agendadaPara < :ate
+            order by d.agendadaPara
+            """)
+    List<Dose> findDoPacienteNoPeriodo(@Param("pacienteId") UUID pacienteId,
+                                       @Param("de") Instant de, @Param("ate") Instant ate);
+
     /** Histórico / painel de adesão. */
     List<Dose> findByPacienteIdAndAgendadaParaBetweenOrderByAgendadaPara(UUID pacienteId, Instant de, Instant ate);
 }
