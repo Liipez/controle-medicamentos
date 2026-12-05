@@ -38,6 +38,18 @@ public interface DoseRepository extends JpaRepository<Dose, UUID> {
             """)
     List<Dose> findPendentesAte(@Param("limite") Instant limite);
 
+    /** Pendentes com horário no intervalo (de, ate]: base dos lembretes. */
+    @Query("""
+            select d from Dose d
+              join fetch d.posologia p
+              join fetch p.medicamento
+              join fetch d.paciente
+            where d.status = br.com.controlemedicamentos.dose.StatusDose.PENDENTE
+              and d.agendadaPara > :de and d.agendadaPara <= :ate
+            order by d.agendadaPara
+            """)
+    List<Dose> findPendentesEntre(@Param("de") Instant de, @Param("ate") Instant ate);
+
     /** Histórico / painel de adesão. */
     List<Dose> findByPacienteIdAndAgendadaParaBetweenOrderByAgendadaPara(UUID pacienteId, Instant de, Instant ate);
 }

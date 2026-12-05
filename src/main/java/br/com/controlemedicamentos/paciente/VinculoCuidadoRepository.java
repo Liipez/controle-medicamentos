@@ -13,4 +13,7 @@ public interface VinculoCuidadoRepository extends JpaRepository<VinculoCuidado, 
 
     /** Quem deve receber alertas de dose perdida / estoque baixo. */
     List<VinculoCuidado> findByPacienteIdAndStatusAndRecebeAlertasTrue(UUID pacienteId, StatusVinculo status);
+
+    /** Quem cuida das doses no dia a dia: recebe os lembretes de horário. */
+    List<VinculoCuidado> findByPacienteIdAndStatusAndPodeRegistrarDoseTrue(UUID pacienteId, StatusVinculo status);
 }
