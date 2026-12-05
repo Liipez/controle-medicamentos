@@ -16,4 +16,6 @@ public interface VinculoCuidadoRepository extends JpaRepository<VinculoCuidado, 
 
     /** Quem cuida das doses no dia a dia: recebe os lembretes de horário. */
     List<VinculoCuidado> findByPacienteIdAndStatusAndPodeRegistrarDoseTrue(UUID pacienteId, StatusVinculo status);
+
+    List<VinculoCuidado> findByUsuarioIdOrderByCriadoEm(UUID usuarioId);
 }

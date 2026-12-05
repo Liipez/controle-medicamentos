@@ -38,4 +38,6 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, UUID> 
     Optional<Notificacao> findByChaveIdempotencia(String chave);
 
     List<Notificacao> findTop50ByStatusInAndTentativasLessThanOrderByCriadaEm(List<StatusNotificacao> status, int tentativas);
+
+    List<Notificacao> findByDestinatarioIdOrderByCriadaEm(UUID destinatarioId);
 }

@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface ConsentimentoRepository extends JpaRepository<Consentimento, UUID> {
 
     List<Consentimento> findByUsuarioIdAndRevogadoEmIsNull(UUID usuarioId);
+
+    List<Consentimento> findByUsuarioIdOrderByAceitoEm(UUID usuarioId);
 }

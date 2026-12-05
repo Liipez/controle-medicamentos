@@ -78,4 +78,14 @@ public interface DoseRepository extends JpaRepository<Dose, UUID> {
 
     /** Histórico / painel de adesão. */
     List<Dose> findByPacienteIdAndAgendadaParaBetweenOrderByAgendadaPara(UUID pacienteId, Instant de, Instant ate);
+
+    /** Todas as doses do paciente, com o medicamento (exportação de dados). */
+    @Query("""
+            select d from Dose d
+              join fetch d.posologia p
+              join fetch p.medicamento
+            where d.paciente.id = :pacienteId
+            order by d.agendadaPara
+            """)
+    List<Dose> findTodasDoPaciente(@Param("pacienteId") UUID pacienteId);
 }
