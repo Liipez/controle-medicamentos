@@ -80,7 +80,7 @@ public class TextosNotificacao {
         return dose.getAgendadaPara().atZone(paciente.getFusoHorario());
     }
 
-    static String quantidade(BigDecimal qtd, Medicamento med) {
+    public static String quantidade(BigDecimal qtd, Medicamento med) {
         String numero = qtd.stripTrailingZeros().toPlainString().replace('.', ',');
         boolean plural = qtd.compareTo(BigDecimal.ONE) != 0;
         String unidade = switch (med.getUnidade()) {
