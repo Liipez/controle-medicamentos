@@ -22,4 +22,10 @@ public class TestcontainersConfig {
     RelogioDeTeste relogioDeTeste() {
         return new RelogioDeTeste();
     }
+
+    /** No lugar do e-mail de verdade: anota o que seria enviado. */
+    @Bean
+    EnviadorFalso enviadorFalso() {
+        return new EnviadorFalso();
+    }
 }

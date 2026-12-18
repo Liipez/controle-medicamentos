@@ -8,4 +8,7 @@ import java.util.UUID;
 public interface MedicamentoRepository extends JpaRepository<Medicamento, UUID> {
 
     List<Medicamento> findByPacienteIdAndAtivoTrueOrderByNome(UUID pacienteId);
+
+    /** Todos, inclusive os desativados (exportação de dados). */
+    List<Medicamento> findByPacienteIdOrderByNome(UUID pacienteId);
 }

@@ -19,9 +19,19 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Esqueleto (segurança JWT, ShedLock, OpenAPI, Docker, CI) | ✅ |
 | Geração de doses (posologia → horários, janela deslizante, job diário) | ✅ |
 | Cadastro e login (JWT, consentimento LGPD, erros RFC 9457) | ✅ |
-| Etapa 1: endpoints de pacientes, medicamentos e posologia | 🚧 |
-| Etapa 2: lembretes, alerta ao familiar, estoque | ⏳ |
-| Etapa 3: painel de adesão, PDF, múltiplos pacientes | ⏳ |
+| Avisos por e-mail (outbox com reenvio, Mailpit no ambiente local) | ✅ |
+| Lembrete no horário da dose | ✅ |
+| Dose não confirmada → alerta ao familiar | ✅ |
+| Aviso de estoque acabando | ✅ |
+| Cadastro da receita (posologia) | ✅ |
+| Relatório de adesão em PDF | ✅ |
+| LGPD: baixar meus dados e apagar conta | ✅ |
+| Deploy (Render) | ✅ pronto, veja [`docs/deploy.md`](docs/deploy.md) |
+| Pacientes | 🚧 |
+| Remédios e entrada de estoque | ⏳ |
+| Agenda do dia + marcar tomei/pulei | ⏳ |
+| Convidar familiar | ⏳ |
+| Painel de adesão | ⏳ |
 
 ## Stack
 
@@ -42,15 +52,18 @@ SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 
 - Swagger: http://localhost:8080/swagger-ui.html
 - Health: http://localhost:8080/actuator/health
+- E-mails enviados pelo app (Mailpit): http://localhost:8025
 
 O perfil `dev` traz chaves de desenvolvimento. Em produção, defina:
 
 | Variável | Descrição |
 |---|---|
-| `DATABASE_URL` | ex.: `jdbc:postgresql://host:5432/medicamentos` |
+| `DATABASE_URL` | ex.: `jdbc:postgresql://host:5432/medicamentos` (ou `DB_HOST`, `DB_PORT`, `DB_NAME`) |
 | `DATABASE_USERNAME` / `DATABASE_PASSWORD` | credenciais do banco |
 | `JWT_SEGREDO` | Base64, ≥ 32 bytes (`openssl rand -base64 32`) |
 | `CRIPTOGRAFIA_CHAVE` | Base64, exatamente 32 bytes (`openssl rand -base64 32`) |
+| `PORT` | porta HTTP (padrão 8080) |
+| `EMAIL_HABILITADO`, `MAIL_*`, `EMAIL_REMETENTE` | envio de e-mail (opcional, veja [`docs/deploy.md`](docs/deploy.md)) |
 
 ## Testes
 
@@ -78,7 +91,10 @@ br.com.controlemedicamentos
 ├── medicamento/    Medicamento, Estoque, MovimentacaoEstoque
 ├── posologia/      Posologia (a regra de horários)
 ├── dose/           Dose (instâncias concretas + máquina de estados)
-└── notificacao/    Notificacao (outbox idempotente)
+├── notificacao/    Notificacao (outbox idempotente), envio por e-mail
+├── aviso/          jobs: lembrete, dose perdida, estoque baixo
+├── relatorio/      relatório de adesão em PDF
+└── privacidade/    LGPD: exportar dados, apagar conta
 ```
 
 ## Decisões técnicas
@@ -99,3 +115,11 @@ Detalhes e diagrama ER em [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).
 - **Login sem vazar informação:** a mesma mensagem e o mesmo tempo de resposta para e-mail
   inexistente e senha errada, então não dá pra descobrir quem tem conta. O token só carrega o ID.
 - **Lock otimista** (`@Version`) em dose e estoque: o usuário e o job não se sobrescrevem.
+- **Avisos com outbox:** o aviso é primeiro gravado no banco (com chave única, então nunca sai
+  repetido) e um job envia depois, tentando de novo até 5 vezes se o e-mail falhar. Se o servidor
+  de e-mail cair, nada se perde.
+- **Um "porteiro" para os dados do paciente** (`AcessoPacienteService`): toda rota passa por ele.
+  Sem vínculo, a resposta é 404 (o paciente "não existe" para você); com vínculo, mas sem a
+  permissão, a resposta é 403.
+- **Datas no fuso do paciente:** o banco guarda tudo em UTC, mas lembretes, PDF e respostas
+  mostram o horário de onde o idoso mora.

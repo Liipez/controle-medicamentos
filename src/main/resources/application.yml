@@ -2,7 +2,8 @@ spring:
   application:
     name: controle-medicamentos
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/medicamentos}
+    # Ou a URL inteira (DATABASE_URL), ou as partes (é como o Render entrega: veja render.yaml)
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:medicamentos}}
     username: ${DATABASE_USERNAME:medicamentos}
     password: ${DATABASE_PASSWORD:medicamentos}
   jpa:
@@ -17,15 +18,35 @@ spring:
     enabled: true
   jackson:
     time-zone: UTC
+    serialization:
+      # Datas com fuso (OffsetDateTime) saem no fuso em que foram montadas, ex.: o do paciente
+      write-dates-with-context-time-zone: false
   mvc:
     problemdetails:
       enabled: true             # erros no formato padrão RFC 9457
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
 
 server:
+  port: ${PORT:8080}             # o servidor de hospedagem escolhe a porta
+  forward-headers-strategy: framework   # atrás do proxy HTTPS do Render, gera links com https://
   error:
     include-message: never      # não vaza detalhes internos em erros
 
 management:
+  health:
+    mail:
+      # E-mail fora do ar não deixa o app "doente": os avisos ficam guardados e são
+      # reenviados depois. Sem isto, o servidor de hospedagem reiniciaria o app à toa.
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -45,6 +66,16 @@ app:
   doses:
     janela-dias: 7                # doses ficam criadas sempre até 7 dias à frente
     cron-geracao: "0 15 3 * * *"  # todo dia às 03:15 (horário de Brasília)
+  notificacoes:
+    email:
+      habilitado: ${EMAIL_HABILITADO:false}   # sem servidor de e-mail configurado, não envia
+      remetente: ${EMAIL_REMETENTE:Controle de Medicamentos <nao-responda@controlemedicamentos.app>}
+    max-tentativas: 5
+    despacho-intervalo: PT30S   # de quanto em quanto tempo os avisos pendentes são enviados
+  avisos:
+    lembrete-janela: PT10M      # lembrete vale até 10 min depois do horário (cobre atraso do job)
+    alerta-perdida-max-atraso: PT24H  # dose perdida há mais tempo que isso não gera alerta (só marca)
+    cron-estoque: "0 7 9 * * *" # aviso de estoque baixo todo dia às 09:07 (Brasília)
   termos:
     versao: "2026-11"           # versão dos termos aceita no cadastro (gravada no consentimento)
   seguranca:
