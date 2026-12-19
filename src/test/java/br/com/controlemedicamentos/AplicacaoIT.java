@@ -55,7 +55,7 @@ class AplicacaoIT {
     void tokenValidoPassaPelaAutenticacao() throws Exception {
         // Ainda não há controller: com token válido a resposta é 404, não 401.
         mvc.perform(get("/api/pacientes").header("Authorization", "Bearer " + gerarToken()))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test
