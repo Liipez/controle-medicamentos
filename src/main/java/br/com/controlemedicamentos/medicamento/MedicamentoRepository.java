@@ -11,4 +11,6 @@ public interface MedicamentoRepository extends JpaRepository<Medicamento, UUID> 
 
     /** Todos, inclusive os desativados (exportação de dados). */
     List<Medicamento> findByPacienteIdOrderByNome(UUID pacienteId);
+
+    List<Medicamento> findByPacienteIdAndAtivoFalseOrderByNome(UUID pacienteId);
 }

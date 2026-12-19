@@ -2,6 +2,7 @@ package br.com.controlemedicamentos.compartilhado;
 
 import br.com.controlemedicamentos.auth.CredenciaisInvalidasException;
 import br.com.controlemedicamentos.auth.EmailJaCadastradoException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -46,6 +47,18 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RegraNegocioException.class)
     ProblemDetail regraNegocio(RegraNegocioException e) {
         return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio violada", e.getMessage());
+    }
+
+    @ExceptionHandler(ConflitoException.class)
+    ProblemDetail conflito(ConflitoException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito", e.getMessage());
+    }
+
+    /** Duas pessoas alteraram a mesma coisa ao mesmo tempo (lock otimista): a segunda tenta de novo. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail alteradoAoMesmoTempo(OptimisticLockingFailureException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito",
+                "Outra pessoa alterou isto agora mesmo. Atualize a tela e tente de novo.");
     }
 
     /** Erros de @Valid: devolve qual campo está errado e por quê. */

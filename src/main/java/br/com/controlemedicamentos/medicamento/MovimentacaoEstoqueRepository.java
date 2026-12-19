@@ -10,4 +10,6 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
     List<MovimentacaoEstoque> findByEstoqueMedicamentoIdOrderByCriadoEmDesc(UUID medicamentoId);
 
     boolean existsByDoseIdAndTipo(UUID doseId, TipoMovimentacao tipo);
+
+    List<MovimentacaoEstoque> findTop20ByEstoqueMedicamentoIdOrderByCriadoEmDesc(UUID medicamentoId);
 }
