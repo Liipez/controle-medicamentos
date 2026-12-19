@@ -27,11 +27,11 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Relatório de adesão em PDF | ✅ |
 | LGPD: baixar meus dados e apagar conta | ✅ |
 | Deploy (Render) | ✅ pronto, veja [`docs/deploy.md`](docs/deploy.md) |
-| Pacientes | 🚧 |
-| Remédios e entrada de estoque | ⏳ |
-| Agenda do dia + marcar tomei/pulei | ⏳ |
-| Convidar familiar | ⏳ |
-| Painel de adesão | ⏳ |
+| Pacientes | ✅ |
+| Remédios e entrada de estoque | ✅ |
+| Agenda do dia + marcar tomei/pulei | ✅ |
+| Convidar familiar | ✅ |
+| Painel de adesão | ✅ |
 
 ## Stack
 
@@ -87,13 +87,13 @@ br.com.controlemedicamentos
 ├── config/         segurança (JWT), agendamento (ShedLock), OpenAPI
 ├── compartilhado/  base de auditoria, criptografia de campo (AES-GCM), conversores
 ├── usuario/        Usuario, Consentimento (LGPD)
-├── paciente/       Paciente, VinculoCuidado (autorização)
+├── paciente/       Paciente, VinculoCuidado (autorização), convites
 ├── medicamento/    Medicamento, Estoque, MovimentacaoEstoque
 ├── posologia/      Posologia (a regra de horários)
-├── dose/           Dose (instâncias concretas + máquina de estados)
+├── dose/           Dose (máquina de estados), agenda do dia, tomei/pulei
 ├── notificacao/    Notificacao (outbox idempotente), envio por e-mail
 ├── aviso/          jobs: lembrete, dose perdida, estoque baixo
-├── relatorio/      relatório de adesão em PDF
+├── relatorio/      relatório de adesão em PDF, painel
 └── privacidade/    LGPD: exportar dados, apagar conta
 ```
 
