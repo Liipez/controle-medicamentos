@@ -78,6 +78,9 @@ app:
     cron-estoque: "0 7 9 * * *" # aviso de estoque baixo todo dia às 09:07 (Brasília)
   termos:
     versao: "2026-11"           # versão dos termos aceita no cadastro (gravada no consentimento)
+  cors:
+    # Endereço(s) do front, separados por vírgula. Em produção: a URL do site no Render.
+    origens: ${CORS_ORIGENS:http://localhost:4200}
   seguranca:
     jwt-validade: PT8H          # o token vale 8 horas
     # Base64 de no mínimo 32 bytes aleatórios. Gere com: openssl rand -base64 32
