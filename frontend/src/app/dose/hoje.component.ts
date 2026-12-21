@@ -31,6 +31,8 @@ export class HojeComponent implements OnInit {
   readonly carregando = signal(false);
   /** Ids das doses com Tomei/Pulei em andamento (evita mandar duas vezes). */
   private readonly ocupadas = signal<ReadonlySet<string>>(new Set());
+  /** Número do último pedido de agenda: resposta de pedido antigo é ignorada. */
+  private pedidoAtual = 0;
 
   /** Todas as doses do dia, de todos os pacientes: atrasadas primeiro, depois por horário. */
   readonly lista = computed<DoseDoDia[]>(() =>
@@ -113,13 +115,22 @@ export class HojeComponent implements OnInit {
   }
 
   private carregar(): void {
+    // Se a pessoa trocar de dia rápido, uma resposta antiga pode chegar depois da nova.
+    // Só a resposta do último pedido vale, senão apareceriam doses de outro dia.
+    const pedido = ++this.pedidoAtual;
     this.carregando.set(true);
     this.doses.agenda(this.dataEscolhida() ?? undefined).subscribe({
       next: (a) => {
+        if (pedido !== this.pedidoAtual) {
+          return;
+        }
         this.agendas.set(a);
         this.carregando.set(false);
       },
       error: (e) => {
+        if (pedido !== this.pedidoAtual) {
+          return;
+        }
         this.avisos.erro(lerProblema(e).mensagem);
         this.carregando.set(false);
       },

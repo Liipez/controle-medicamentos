@@ -122,6 +122,22 @@ describe('HojeComponent', () => {
     expect(avisos.erro).toHaveBeenCalledWith('O estoque registrado não tinha o suficiente');
   });
 
+  it('trocar de dia rápido: resposta atrasada do dia anterior não aparece', () => {
+    const fixture = montar([agenda('Maria', [])]);
+    const lenta = new Subject<Agenda[]>();
+    const rapida = new Subject<Agenda[]>();
+    doses.agenda.mockReturnValueOnce(lenta).mockReturnValueOnce(rapida);
+
+    fixture.componentInstance.mudarDia(1); // pede 22/12 (demora)
+    fixture.componentInstance.mudarDia(1); // pede 23/12
+    rapida.next([agenda('Maria', [dose({ id: 'do-dia-23', medicamento: 'Remédio do dia 23' })])]);
+    lenta.next([agenda('Maria', [dose({ id: 'do-dia-22', medicamento: 'Remédio do dia 22' })])]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Remédio do dia 23');
+    expect(fixture.nativeElement.textContent).not.toContain('Remédio do dia 22');
+  });
+
   it('sem pacientes: explica e oferece cadastrar', () => {
     const fixture = montar([]);
     expect(fixture.nativeElement.textContent).toContain('Você ainda não acompanha nenhum paciente');
