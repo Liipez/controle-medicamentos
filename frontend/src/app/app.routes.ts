@@ -1,3 +1,46 @@
 import { Routes } from '@angular/router';
+import { logadoGuard, visitanteGuard } from './core/auth/auth.guard';
 
-export const routes: Routes = [];
+/**
+ * Todas as telas do app. Cada uma só é baixada quando a pessoa abre (loadComponent),
+ * o que deixa a primeira abertura mais rápida no celular.
+ */
+export const routes: Routes = [
+  {
+    path: 'entrar',
+    canActivate: [visitanteGuard],
+    title: 'Entrar',
+    loadComponent: () => import('./auth/entrar.component').then((m) => m.EntrarComponent),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [visitanteGuard],
+    title: 'Criar conta',
+    loadComponent: () => import('./auth/cadastro.component').then((m) => m.CadastroComponent),
+  },
+  {
+    path: '',
+    canActivate: [logadoGuard],
+    loadComponent: () => import('./layout/casca.component').then((m) => m.CascaComponent),
+    children: [
+      {
+        path: 'pacientes',
+        title: 'Pacientes',
+        loadComponent: () => import('./paciente/pacientes.component').then((m) => m.PacientesComponent),
+      },
+      {
+        path: 'pacientes/:id',
+        title: 'Paciente',
+        loadComponent: () =>
+          import('./paciente/paciente-detalhe.component').then((m) => m.PacienteDetalheComponent),
+      },
+      {
+        path: 'convites',
+        title: 'Convites',
+        loadComponent: () => import('./vinculo/convites.component').then((m) => m.ConvitesComponent),
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'hoje' },
+    ],
+  },
+  { path: '**', redirectTo: 'hoje' },
+];

@@ -1,0 +1,35 @@
+<mat-toolbar color="primary" class="topo">
+  <span class="titulo">Controle de Medicamentos</span>
+  <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+</mat-toolbar>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  @if (usuario(); as u) {
+    <div class="quem" mat-menu-item disabled>{{ u.nome }}</div>
+  }
+  <button mat-menu-item (click)="sair()">
+    <mat-icon>logout</mat-icon>
+    <span>Sair</span>
+  </button>
+</mat-menu>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
+
+<nav class="navegacao" aria-label="Navegação principal">
+  <a routerLink="/hoje" routerLinkActive="ativo">
+    <mat-icon>today</mat-icon>
+    <span>Hoje</span>
+  </a>
+  <a routerLink="/pacientes" routerLinkActive="ativo">
+    <mat-icon>group</mat-icon>
+    <span>Pacientes</span>
+  </a>
+  <a routerLink="/convites" routerLinkActive="ativo">
+    <mat-icon>mail</mat-icon>
+    <span>Convites</span>
+  </a>
+</nav>
