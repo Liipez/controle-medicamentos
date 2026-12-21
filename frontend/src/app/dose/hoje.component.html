@@ -1,0 +1,40 @@
+<div class="cabecalho">
+  <button mat-icon-button (click)="mudarDia(-1)" aria-label="Dia anterior"><mat-icon>chevron_left</mat-icon></button>
+  <div class="dia">
+    <h2>{{ ehHoje() ? 'Hoje' : diaPorExtenso() }}</h2>
+    @if (ehHoje()) {
+      <span class="sub">{{ diaPorExtenso() }}</span>
+    } @else {
+      <button mat-button (click)="voltarParaHoje()">Voltar para hoje</button>
+    }
+  </div>
+  <button mat-icon-button (click)="mudarDia(1)" aria-label="Próximo dia"><mat-icon>chevron_right</mat-icon></button>
+</div>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (convites().length > 0) {
+  <a routerLink="/convites" class="faixa-convite">
+    <mat-icon>mail</mat-icon>
+    Você tem {{ convites().length }} {{ convites().length === 1 ? 'convite' : 'convites' }} esperando resposta
+  </a>
+}
+
+@if (agendas(); as agendas) {
+  @if (agendas.length === 0) {
+    <mat-card appearance="outlined" class="vazio">
+      <mat-card-content>
+        <p>Você ainda não acompanha nenhum paciente.</p>
+        <a mat-flat-button routerLink="/pacientes">Cadastrar paciente</a>
+      </mat-card-content>
+    </mat-card>
+  } @else if (lista().length === 0) {
+    <p class="vazio">Nenhuma dose neste dia.</p>
+  } @else {
+    @for (d of lista(); track d.id) {
+      <app-dose-card [dose]="d" [ocupado]="ocupada(d.id)" (tomar)="tomar(d)" (pular)="pular(d)" />
+    }
+  }
+}

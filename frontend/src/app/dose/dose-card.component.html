@@ -1,0 +1,40 @@
+<mat-card appearance="outlined" [class.atrasada]="dose().atrasada" [class.feita]="!podeRegistrar()">
+  <mat-card-content>
+    <div class="linha">
+      <span class="hora">{{ hora() }}</span>
+      <div class="info">
+        <strong>{{ dose().medicamento }}</strong>
+        <span class="sub">{{ dose().paciente }} · {{ quanto() }}</span>
+        @if (dose().instrucoes) {
+          <span class="sub">{{ dose().instrucoes }}</span>
+        }
+      </div>
+    </div>
+
+    @switch (dose().status) {
+      @case ('TOMADA') {
+        <p class="situacao ok">
+          ✓ Tomada às {{ horaTomada() }}@if (dose().registradaPor) { por {{ dose().registradaPor }}}
+        </p>
+      }
+      @case ('PULADA') {
+        <p class="situacao">Pulada: {{ dose().observacao }}</p>
+      }
+      @case ('PERDIDA') {
+        <p class="situacao alerta">Não registrada</p>
+      }
+      @default {
+        @if (dose().atrasada) {
+          <p class="situacao alerta">⚠ atrasada</p>
+        }
+      }
+    }
+
+    @if (podeRegistrar()) {
+      <div class="acoes">
+        <button mat-flat-button [disabled]="ocupado()" (click)="tomar.emit()">Tomei</button>
+        <button mat-stroked-button [disabled]="ocupado()" (click)="pular.emit()">Pulei</button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

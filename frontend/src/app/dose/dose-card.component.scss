@@ -1,0 +1,56 @@
+mat-card {
+  margin-bottom: 12px;
+}
+
+mat-card.atrasada {
+  border: 2px solid var(--mat-sys-error);
+}
+
+mat-card.feita {
+  opacity: 0.75;
+}
+
+.linha {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.hora {
+  font-size: 1.5rem;
+  font-weight: 500;
+  min-width: 64px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sub {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.situacao {
+  margin: 12px 0 0;
+}
+
+.ok {
+  color: var(--mat-sys-primary);
+}
+
+.alerta {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.acoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+
+  button {
+    flex: 1;
+  }
+}

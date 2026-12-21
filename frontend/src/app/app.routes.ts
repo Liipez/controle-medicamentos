@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/casca.component').then((m) => m.CascaComponent),
     children: [
       {
+        path: 'hoje',
+        title: 'Hoje',
+        loadComponent: () => import('./dose/hoje.component').then((m) => m.HojeComponent),
+      },
+      {
         path: 'pacientes',
         title: 'Pacientes',
         loadComponent: () => import('./paciente/pacientes.component').then((m) => m.PacientesComponent),
