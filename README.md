@@ -33,6 +33,37 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Convidar familiar | ✅ |
 | Painel de adesão | ✅ |
 
+## Front-end (Angular)
+
+As telas ficam em [`frontend/`](frontend/): Angular 22 + Angular Material, pensadas primeiro para o celular.
+Design: [`docs/superpowers/specs/2026-12-21-frontend-angular-design.md`](docs/superpowers/specs/2026-12-21-frontend-angular-design.md).
+
+Com o back-end rodando (veja "Rodando localmente"):
+
+```bash
+cd frontend
+```
+
+```bash
+npm install
+```
+
+```bash
+npx ng serve
+```
+
+Abra http://localhost:4200. O `ng serve` repassa as chamadas `/api` para a porta 8080 (`proxy.conf.json`).
+
+| Tela | Status |
+|---|---|
+| Entrar / Criar conta | ✅ |
+| Hoje (doses do dia, tomei, pulei) | ✅ |
+| F1 – Pacientes | 🚧 [guia](docs/missao-f1-pacientes.md) |
+| F2 – Remédios e estoque | ⏳ |
+| F3 – Receita | ⏳ |
+| F4 – Painel | ⏳ |
+| F5 – Pessoas e convites | ⏳ |
+
 ## Stack
 
 Java 21 · Spring Boot 3.5 · Spring Security (JWT) · Spring Data JPA · PostgreSQL 16 · Flyway ·

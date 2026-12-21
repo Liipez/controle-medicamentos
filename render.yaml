@@ -33,6 +33,10 @@ services:
         generateValue: true
       # E-mail: preencha no painel do Render (veja docs/deploy.md). Sem isso o app funciona,
       # só não envia avisos por e-mail.
+      # Endereço do site do front (ex.: https://controle-medicamentos-front.onrender.com).
+      # Preencha no painel depois que o site existir (veja docs/deploy.md).
+      - key: CORS_ORIGENS
+        sync: false
       - key: EMAIL_HABILITADO
         value: "false"
       - key: MAIL_HOST
@@ -45,3 +49,16 @@ services:
         sync: false
       - key: EMAIL_REMETENTE
         sync: false
+
+  # O front (Angular): site estático, sem servidor Java.
+  - type: web
+    name: controle-medicamentos-front
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npx ng build
+    staticPublishPath: dist/frontend/browser
+    routes:
+      # Toda rota do Angular (/hoje, /pacientes...) abre o index.html; sem isso, F5 dá 404.
+      - type: rewrite
+        source: /*
+        destination: /index.html

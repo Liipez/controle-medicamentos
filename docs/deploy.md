@@ -15,6 +15,25 @@ que já descreve tudo: um banco PostgreSQL e o app (construído pelo `Dockerfile
 As chaves `JWT_SEGREDO` e `CRIPTOGRAFIA_CHAVE` são geradas pelo próprio Render. **Nunca troque a
 `CRIPTOGRAFIA_CHAVE`** depois de ter dados: as observações dos pacientes ficariam ilegíveis.
 
+## O front (site)
+
+O mesmo Blueprint cria também o site do front, `controle-medicamentos-front`
+(um site estático: o Render roda `ng build` e publica os arquivos prontos).
+
+Depois do primeiro deploy, ligue um no outro:
+
+1. **O front precisa saber onde está a API.** Em `frontend/src/environments/environment.prod.ts`,
+   `apiUrl` deve ser o endereço do serviço `controle-medicamentos`
+   (ex.: `https://controle-medicamentos.onrender.com`, sem barra no final). Se o Render deu outro
+   nome, corrija, faça commit e push: o site é reconstruído sozinho.
+2. **A API precisa liberar o front (CORS).** No painel do serviço `controle-medicamentos`, em
+   **Environment**, preencha `CORS_ORIGENS` com o endereço do site
+   (ex.: `https://controle-medicamentos-front.onrender.com`, sem barra no final) e salve.
+   Sem isso o navegador bloqueia as chamadas, e no console aparece um erro de "CORS".
+3. Abra o endereço do site, crie uma conta e pronto.
+
+> Lembre: com a API "dormindo" (plano grátis), o primeiro login do dia demora cerca de 1 minuto.
+
 ## E-mails de verdade (opcional)
 
 Sem configurar nada, o app funciona, mas não manda e-mail. Para mandar, use um serviço de SMTP
