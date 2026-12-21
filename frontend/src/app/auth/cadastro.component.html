@@ -1,0 +1,44 @@
+<main class="pagina-estreita">
+  <h1>Criar conta</h1>
+
+  <form [formGroup]="form" (ngSubmit)="criar()">
+    <mat-form-field appearance="outline">
+      <mat-label>Seu nome</mat-label>
+      <input matInput formControlName="nome" autocomplete="name" />
+      @if (form.controls.nome.errors?.['servidor']; as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" />
+      @if (form.controls.email.errors?.['servidor']; as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" data-campo="senha">
+      <mat-label>Senha</mat-label>
+      <input matInput type="password" formControlName="senha" autocomplete="new-password" />
+      @if (form.controls.senha.errors?.['servidor']; as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      } @else {
+        <mat-hint>Pelo menos 8 caracteres</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-checkbox formControlName="aceitouTermosDeUso">Li e aceito os termos de uso</mat-checkbox>
+    <mat-checkbox formControlName="aceitouTratamentoDadosSaude">
+      Autorizo o uso dos dados de saúde que eu cadastrar, só para o funcionamento do app (LGPD)
+    </mat-checkbox>
+
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="form.invalid || enviando()">Criar conta</button>
+  </form>
+
+  <p class="rodape">Já tem conta? <a routerLink="/entrar">Entrar</a></p>
+</main>

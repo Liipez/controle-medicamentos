@@ -1,0 +1,36 @@
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dia {
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    text-transform: capitalize;
+  }
+}
+
+.sub {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.faixa-convite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  text-decoration: none;
+}
+
+.vazio {
+  text-align: center;
+  margin-top: 24px;
+}
