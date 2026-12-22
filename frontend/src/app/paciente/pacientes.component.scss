@@ -1,0 +1,29 @@
+.card-link{
+  display: block;
+  margin-bottom: 12px;
+  color: inherit;
+  text-decoration: none;
+  }
+
+.linha{
+  display: flex;
+  justify-content:space-between;
+  align-items: center;
+  }
+
+.sub{
+  color: var(--mat-sys-on-surface-variant);
+  }
+
+.vazio{
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+  }
+
+.formulario{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+  }
+

@@ -88,3 +88,18 @@ export interface Convite {
 export function horaDe(iso: string): string {
   return iso.substring(iso.indexOf('T') + 1, iso.indexOf('T') + 6);
 }
+
+/** Um paciente, como a API devolve (PacienteResponse.java). */
+export interface Paciente {
+  id: string;
+  nome: string;
+  dataNascimento: string | null;
+  observacoes: string | null;
+}
+
+/** O que mandamos para cadastrar (PacienteRequest.java). */
+export interface PacienteRequest {
+  nome: string;
+  dataNascimento: string | null;
+  observacoes: string | null;
+}
