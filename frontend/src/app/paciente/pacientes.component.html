@@ -1,0 +1,57 @@
+<h2>Pacientes</h2>
+
+@if (lista(); as pacientes) {
+  @for (p of pacientes; track p.id) {
+  <a [routerLink]="['/pacientes', p.id]" class="card-link">
+    <mat-card appearance ="outlined">
+      <mat-card-content class="linha">
+        <div>
+          <strong>{{ p.nome }}</strong>
+          @if (p.dataNascimento) {
+            <div class="sub">{{ dataBr(p.dataNascimento) }}
+            </div>
+          }
+        </div>
+          <mat-icon>chevron_right</mat-icon>
+        </mat-card-content>
+      </mat-card>
+  </a>
+    } @empty {
+      <p class="vazio">Nenhum paciente ainda. Cadastre o paciente abaixo</p>
+}
+}
+
+<h2>Novo Paciente</h2>
+
+<form [formGroup]="form" (ngSubmit)="cadastrar()" class="formulario">
+  <mat-form-field appearance="outline">
+    <mat-label>Nome</mat-label>
+    <input matInput formControlName="nome" />
+    @if (form.controls.nome.errors?.['servidor']; as msg) {
+    <mat-error>{{ msg }}</mat-error>
+    } @else if (form.controls.nome.hasError('required')) {
+    <mat-error>Informe o nome</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Data de nascimento (opcional)</mat-label>
+    <input matInput type="date" formControlName="dataNascimento" [max]="hoje"/>
+    @if (form.controls.dataNascimento.errors?.['servidor']; as msg) {
+      <mat-error>{{ msg }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Observações (opcional)</mat-label>
+    <textarea matInput formControlName="observacoes" rows="3"></textarea>
+    @if (form.controls.observacoes.errors?.['servidor']; as msg) {
+      <mat-error>{{ msg }}</mat-error>
+    } @else {
+    <mat-hint>Ex. : alergias, cuidados especiais</mat-hint>
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="submit"
+          [disabled]="form.invalid || enviando()">Cadastrar paciente</button>
+</form>
