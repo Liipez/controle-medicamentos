@@ -1,6 +1,6 @@
 @if (remedios(); as lista) {
   @for (r of lista; track r.id) {
-    <mat-card appearance="outlined" class="remedio" [class.acabando]="r.estoqueBaixo">
+    <mat-card appearance="outlined" class="remedio tarja" [class.acabando]="r.estoqueBaixo">
       <a [routerLink]="['/medicamentos', r.id]" class="card-link">
         <mat-card-content>
           <div class="titulo">

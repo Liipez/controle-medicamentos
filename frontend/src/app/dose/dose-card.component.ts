@@ -27,6 +27,14 @@ export class DoseCardComponent {
   });
   /** "1 comprimido", "20 gota"... a unidade vem em maiúsculas da API */
   readonly quanto = computed(() => `${this.dose().quantidade} ${this.dose().unidade.toLowerCase()}`);
+  /** A cor da tarja do card: a tomar, atenção, feita ou pulada. */
+  readonly situacao = computed(() => {
+    const d = this.dose();
+    if (d.status === 'TOMADA') return 'feita';
+    if (d.status === 'PULADA') return 'pulada';
+    if (d.status === 'PERDIDA' || d.atrasada) return 'atencao';
+    return 'a-tomar';
+  });
   /** Pendente ou perdida ainda podem ser registradas (a API aceita registrar depois). */
   readonly podeRegistrar = computed(() => ['PENDENTE', 'PERDIDA'].includes(this.dose().status));
 }

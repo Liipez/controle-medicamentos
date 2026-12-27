@@ -2,12 +2,14 @@ mat-card {
   margin-bottom: 12px;
 }
 
-mat-card.atrasada {
-  border: 2px solid var(--mat-sys-error);
-}
+mat-card[data-situacao='a-tomar'] { --tarja: var(--amarelo-generico); }
+mat-card[data-situacao='atencao'] { --tarja: var(--vermelho-tarja); }
+mat-card[data-situacao='feita'] { --tarja: var(--verde-tomado); }
+mat-card[data-situacao='pulada'] { --tarja: var(--cinza-pulado); }
 
+// Dose já resolvida fica mais discreta; o que falta fazer chama a atenção
 mat-card.feita {
-  opacity: 0.75;
+  --mat-card-outlined-container-color: #f9fafc;
 }
 
 .linha {
@@ -17,9 +19,16 @@ mat-card.feita {
 }
 
 .hora {
-  font-size: 1.5rem;
-  font-weight: 500;
-  min-width: 64px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+strong {
+  font-size: 1.1rem;
 }
 
 .info {
@@ -37,7 +46,8 @@ mat-card.feita {
 }
 
 .ok {
-  color: var(--mat-sys-primary);
+  color: var(--verde-tomado);
+  font-weight: 700;
 }
 
 .alerta {

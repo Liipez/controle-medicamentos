@@ -10,10 +10,16 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$blue-palette,
+        tertiary: mat.$yellow-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'Atkinson Hyperlegible Next',
+        brand-family: 'Atkinson Hyperlegible Next',
+        bold-weight: 700,
+        medium-weight: 700,
+        regular-weight: 400,
+      ),
       density: 0,
     )
   );
@@ -36,9 +42,77 @@ body {
   margin: 0;
   height: 100%;
 }
-// Pensado primeiro para o celular: letra legível e botões fáceis de tocar.
+// ---- Identidade: a caixa de remédio ----
+// A faixa colorida das caixas de remédio (a "tarja") marca a situação de cada card:
+// amarelo = a tomar, vermelho = atenção, verde = feito, cinza = pulado.
 html {
-  font-size: 16px;
+  --azul-bula: #1f3a93;
+  --amarelo-generico: #ffcc00;
+  --vermelho-tarja: #c62828;
+  --verde-tomado: #2e7d4f;
+  --cinza-pulado: #9aa3b5;
+  --papel: #f4f6fb;
+  --tinta: #1a2233;
+
+  // As cores do Angular Material passam a seguir a identidade
+  --mat-sys-primary: var(--azul-bula);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #dde4f8;
+  --mat-sys-on-primary-container: #0f1f57;
+  --mat-sys-secondary-container: #fff3c2;
+  --mat-sys-on-secondary-container: #4a3b00;
+  --mat-sys-error: var(--vermelho-tarja);
+  --mat-sys-error-container: #fde3e3;
+  --mat-sys-on-error-container: #7a1212;
+  --mat-sys-surface: var(--papel);
+  --mat-sys-on-surface: var(--tinta);
+  --mat-sys-on-surface-variant: #4c566b;
+  --mat-sys-outline-variant: #d5dbe7;
+  --mat-sys-surface-container: #ffffff;
+  --mat-sys-surface-container-low: #ffffff;
+
+  // Pensado primeiro para o celular e para quem enxerga pouco: letra grande.
+  font-size: 18px;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+// Cards: brancos, sem sombra, borda fina
+mat-card.mat-mdc-card {
+  --mat-card-outlined-container-color: #ffffff;
+  --mat-card-outlined-outline-color: var(--mat-sys-outline-variant);
+  --mat-card-outlined-container-shape: 14px;
+}
+
+// A tarja: faixa grossa na esquerda do card. A cor vem de --tarja.
+mat-card.tarja {
+  border-left: 10px solid var(--tarja, var(--amarelo-generico));
+}
+
+// Botões em pílula, mais altos para o dedo
+button.mat-mdc-button-base {
+  --mat-button-filled-container-shape: 999px;
+  --mat-button-outlined-container-shape: 999px;
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-outlined-label-text-weight: 700;
+  --mat-button-text-label-text-weight: 700;
+}
+
+// Foco visível para quem usa teclado
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--amarelo-generico);
+  outline-offset: 2px;
 }
 
 body {
@@ -47,6 +121,12 @@ body {
 
 button.mat-mdc-button-base {
   min-height: 48px;
+}
+
+.mat-mdc-unelevated-button.mat-mdc-button-base,
+.mat-mdc-outlined-button.mat-mdc-button-base {
+  min-height: 52px;
+  padding: 0 24px;
 }
 
 // Aviso de erro (snackbar) em vermelho
@@ -86,4 +166,16 @@ button.mat-mdc-button-base {
 // Os avisos aparecem acima do menu fixo de baixo, sem cobrir Hoje / Pacientes / Convites
 .mat-mdc-snack-bar-container {
   margin-bottom: 88px !important;
+}
+
+// Links no azul da bula, sem o azul padrão do navegador
+a {
+  color: var(--azul-bula);
+  font-weight: 700;
+}
+
+// Card inteiro clicável: o texto de dentro continua normal
+a.card-link {
+  color: inherit;
+  font-weight: 400;
 }
