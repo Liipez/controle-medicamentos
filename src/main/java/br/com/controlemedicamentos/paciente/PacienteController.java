@@ -7,7 +7,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,6 +42,20 @@ public class PacienteController {
     @Operation(summary = "Lista os pacientes que você pode ver")
     public List<PacienteResponse> listar(@AuthenticationPrincipal Jwt jwt) {
         return pacientes.listar(UsuarioLogado.id(jwt));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Corrige nome, nascimento e observações (precisa poder editar)")
+    public PacienteResponse editar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                   @Valid @RequestBody PacienteRequest req) {
+        return pacientes.editar(UsuarioLogado.id(jwt), id, req);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Exclui o paciente com tudo dele (só o responsável)")
+    public void excluir(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        pacientes.excluir(UsuarioLogado.id(jwt), id);
     }
 
     @GetMapping("/{id}")

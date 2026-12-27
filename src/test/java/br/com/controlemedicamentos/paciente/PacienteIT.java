@@ -11,7 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -111,7 +113,112 @@ class PacienteIT {
                 .andExpect(status().isUnauthorized());
     }
 
+    // ---- editar e excluir -----------------------------------------------------------
+
+    @Test
+    void editarPacienteMudaNomeNascimentoEObservacoes() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+
+        editar(tokenFelipe, id, """
+                {"nome": "Maria Aparecida da Silva", "dataNascimento": "1946-04-11", "observacoes": "Alergia a AAS"}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Maria Aparecida da Silva"));
+
+        mvc.perform(get("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenFelipe))
+                .andExpect(jsonPath("$.nome").value("Maria Aparecida da Silva"))
+                .andExpect(jsonPath("$.dataNascimento").value("1946-04-11"))
+                .andExpect(jsonPath("$.observacoes").value("Alergia a AAS"));
+    }
+
+    @Test
+    void editarComNomeVazioRetorna400() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        editar(tokenFelipe, id, "{\"nome\": \"\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void editarSemPermissaoRetorna403() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        String tokenAna = cadastrarUsuario("ana@exemplo.com");
+        convidarEAceitar(id, "ana@exemplo.com", tokenAna, false);
+
+        editar(tokenAna, id, MARIA).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void editarPacienteDeOutroRetorna404() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        editar(tokenEstranho, id, MARIA).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void excluirPacienteApagaTudo() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        String remedio = idDe(mvc.perform(post("/api/pacientes/{id}/medicamentos", id)
+                .header("Authorization", "Bearer " + tokenFelipe).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\": \"Losartana\", \"unidade\": \"COMPRIMIDO\", \"estoqueInicial\": 10}")));
+        mvc.perform(post("/api/medicamentos/{id}/posologias", remedio)
+                        .header("Authorization", "Bearer " + tokenFelipe).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tipo\": \"HORARIOS_FIXOS\", \"quantidadePorDose\": 1, \"horarios\": [\"08:00\"]}"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(delete("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenFelipe))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenFelipe))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/medicamentos/{id}", remedio).header("Authorization", "Bearer " + tokenFelipe))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void soOResponsavelExclui() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        String tokenAna = cadastrarUsuario("ana@exemplo.com");
+        convidarEAceitar(id, "ana@exemplo.com", tokenAna, true);
+
+        mvc.perform(delete("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenAna))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("Só o responsável pelo paciente pode fazer isso"));
+    }
+
+    @Test
+    void listaEDetalheMostramMeuPapelEPermissoes() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, MARIA));
+        String tokenAna = cadastrarUsuario("ana@exemplo.com");
+        convidarEAceitar(id, "ana@exemplo.com", tokenAna, false);
+
+        mvc.perform(get("/api/pacientes").header("Authorization", "Bearer " + tokenFelipe))
+                .andExpect(jsonPath("$[0].meuPapel").value("RESPONSAVEL"))
+                .andExpect(jsonPath("$[0].podeEditar").value(true))
+                .andExpect(jsonPath("$[0].podeRegistrarDose").value(true));
+        mvc.perform(get("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenAna))
+                .andExpect(jsonPath("$.meuPapel").value("FAMILIAR"))
+                .andExpect(jsonPath("$.podeEditar").value(false));
+    }
+
     // ---- ajudantes: fazem o que você fazia clicando no Swagger -------------------
+
+    private ResultActions editar(String token, String id, String json) throws Exception {
+        return mvc.perform(put("/api/pacientes/{id}", id)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    /** O Felipe convida como FAMILIAR e a pessoa aceita. */
+    private void convidarEAceitar(String pacienteId, String email, String tokenConvidado, boolean podeEditar)
+            throws Exception {
+        String convite = idDe(mvc.perform(post("/api/pacientes/{id}/convites", pacienteId)
+                .header("Authorization", "Bearer " + tokenFelipe).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "%s", "papel": "FAMILIAR", "podeEditar": %s,
+                         "podeRegistrarDose": true, "recebeAlertas": true}
+                        """.formatted(email, podeEditar))));
+        mvc.perform(post("/api/convites/{id}/aceitar", convite).header("Authorization", "Bearer " + tokenConvidado))
+                .andExpect(status().isOk());
+    }
 
     /** Cadastra uma conta e devolve o token (o "crachá"). */
     private String cadastrarUsuario(String email) throws Exception {
