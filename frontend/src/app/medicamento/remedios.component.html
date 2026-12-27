@@ -29,6 +29,30 @@
   }
 }
 
+@if (parados().length > 0) {
+  @if (mostrandoParados()) {
+    <h3>Remédios parados</h3>
+    @for (r of parados(); track r.id) {
+      <mat-card appearance="outlined" class="parado">
+        <mat-card-content>
+          <a [routerLink]="['/medicamentos', r.id]" class="nome-parado">{{ r.nome }} {{ r.concentracao }}</a>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-button (click)="voltarATomar(r)">
+            <mat-icon>replay</mat-icon>
+            Voltar a tomar
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+    <button mat-button (click)="mostrandoParados.set(false)">Esconder parados</button>
+  } @else {
+    <button mat-button class="ver-parados" (click)="mostrandoParados.set(true)">
+      Ver remédios parados ({{ parados().length }})
+    </button>
+  }
+}
+
 @if (mostrandoFormulario()) {
   <h3>Novo remédio</h3>
 

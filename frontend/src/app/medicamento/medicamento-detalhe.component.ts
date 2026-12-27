@@ -8,11 +8,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { dataBr, Estoque, Medicamento, Posologia, TipoMovimentacao, TipoPosologia } from '../core/api';
+import { dataBr, Estoque, Medicamento, MedicamentoEdicao, Posologia, TipoMovimentacao, TipoPosologia } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { aplicarErrosNoFormulario, lerProblema } from '../core/problema';
 import { ConfirmarDialogComponent, Confirmacao } from '../compartilhado/confirmar-dialog.component';
 import { Ajuste, AjusteDialogComponent } from './ajuste-dialog.component';
+import { AvisoEstoqueDialogComponent } from './aviso-estoque-dialog.component';
+import { EditarRemedioDialogComponent } from './editar-remedio-dialog.component';
 import { CompreiDialogComponent } from './comprei-dialog.component';
 import { MedicamentoService } from './medicamento.service';
 import { diaEHora, receitaTexto } from './receitas';
@@ -97,7 +99,62 @@ export class MedicamentoDetalheComponent implements OnInit {
     return r ? receitaTexto(p, r.unidade) : '';
   }
 
+  editar(): void {
+    const r = this.remedio();
+    if (!r) {
+      return;
+    }
+    this.dialogo
+      .open<EditarRemedioDialogComponent, Medicamento, MedicamentoEdicao>(EditarRemedioDialogComponent, {
+        data: r,
+        width: '440px',
+        maxWidth: '92vw',
+      })
+      .afterClosed()
+      .subscribe((dados) => {
+        if (!dados) {
+          return;
+        }
+        this.medicamentos.editar(r.id, dados).subscribe({
+          next: (m) => {
+            this.remedio.set(m);
+            this.avisos.sucesso('Remédio atualizado');
+            this.carregarEstoque();
+            this.carregarReceitas();
+          },
+          error: (erro) => this.avisos.erro(lerProblema(erro).mensagem),
+        });
+      });
+  }
+
   // ---------- Estoque ----------
+
+  mudarAviso(): void {
+    const r = this.remedio();
+    const e = this.estoque();
+    if (!r || !e) {
+      return;
+    }
+    this.dialogo
+      .open<AvisoEstoqueDialogComponent, unknown, number>(AvisoEstoqueDialogComponent, {
+        data: { dias: e.diasParaAviso },
+        width: '400px',
+        maxWidth: '92vw',
+      })
+      .afterClosed()
+      .subscribe((dias) => {
+        if (!dias) {
+          return;
+        }
+        this.medicamentos.aviso(r.id, dias).subscribe({
+          next: (novo) => {
+            this.estoque.set(novo);
+            this.avisos.sucesso('Aviso atualizado');
+          },
+          error: (erro) => this.avisos.erro(lerProblema(erro).mensagem),
+        });
+      });
+  }
 
   comprei(): void {
     const r = this.remedio();

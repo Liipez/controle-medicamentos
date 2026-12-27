@@ -137,6 +137,16 @@ export interface MedicamentoRequest {
   estoqueInicial: number | null;
 }
 
+/** O que mandamos para corrigir um remédio (MedicamentoEdicaoRequest.java). */
+export interface MedicamentoEdicao {
+  nome: string;
+  unidade: UnidadeMedida;
+  principioAtivo: string | null;
+  concentracao: string | null;
+  formaFarmaceutica: string | null;
+  instrucoes: string | null;
+}
+
 export type TipoMovimentacao = 'ENTRADA' | 'BAIXA_DOSE' | 'ESTORNO_DOSE' | 'AJUSTE';
 
 /** Saldo e histórico do estoque (EstoqueResponse.java). */

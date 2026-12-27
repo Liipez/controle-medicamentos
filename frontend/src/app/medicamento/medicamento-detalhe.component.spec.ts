@@ -131,4 +131,34 @@ describe('MedicamentoDetalheComponent', () => {
 
     http.expectNone('/api/posologias/r1/encerrar');
   });
+
+  // ---- editar remédio e aviso de estoque ----
+
+  it('mostra com quantos dias avisa e Mudar salva o número novo', () => {
+    const fixture = abrir();
+    expect(fixture.nativeElement.textContent).toContain('Avisa quando faltar 7 dias');
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of(10) } as never);
+
+    fixture.componentInstance.mudarAviso();
+    const req = http.expectOne({ method: 'PUT', url: '/api/medicamentos/m1/estoque/aviso' });
+    expect(req.request.body).toEqual({ diasParaAviso: 10 });
+    req.flush(estoque({ diasParaAviso: 10 }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Avisa quando faltar 10 dias');
+  });
+
+  it('Editar salva o que o diálogo devolveu e mostra o nome novo', () => {
+    const fixture = abrir();
+    const dados = { nome: 'Losartana potássica', unidade: 'COMPRIMIDO', principioAtivo: null, concentracao: '50mg', formaFarmaceutica: null, instrucoes: 'Em jejum' };
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of(dados) } as never);
+
+    fixture.componentInstance.editar();
+    const req = http.expectOne({ method: 'PUT', url: '/api/medicamentos/m1' });
+    expect(req.request.body).toEqual(dados);
+    req.flush(remedio({ nome: 'Losartana potássica', instrucoes: 'Em jejum' }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Losartana potássica');
+  });
 });

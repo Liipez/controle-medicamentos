@@ -4,7 +4,12 @@
     Voltar ao paciente
   </a>
 
-  <h2>{{ r.nome }} {{ r.concentracao }}</h2>
+  <div class="titulo-remedio">
+    <h2>{{ r.nome }} {{ r.concentracao }}</h2>
+    @if (r.ativo) {
+      <button mat-stroked-button (click)="editar()"><mat-icon>edit</mat-icon>Editar</button>
+    }
+  </div>
   @if (r.instrucoes) {
     <p class="sub">{{ r.instrucoes }}</p>
   }
@@ -22,6 +27,12 @@
           {{ diasTexto(e.diasRestantes) }}
           @if (e.estoqueBaixo) {
             · <span class="selo">Acabando</span>
+          }
+        </div>
+        <div class="sub aviso-dias">
+          Avisa quando faltar {{ e.diasParaAviso }} {{ e.diasParaAviso === 1 ? 'dia' : 'dias' }}
+          @if (r.ativo) {
+            <button mat-button class="mudar" (click)="mudarAviso()">Mudar</button>
           }
         </div>
       </mat-card-content>

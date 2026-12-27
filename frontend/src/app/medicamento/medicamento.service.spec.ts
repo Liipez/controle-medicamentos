@@ -85,4 +85,19 @@ describe('MedicamentoService', () => {
     expect(get.request.method).toBe('GET');
     expect(post.request.method).toBe('POST');
   });
+
+  it('editar(), reativar() e aviso() usam as rotas novas', () => {
+    service.editar('m1', { nome: 'Losartana', unidade: 'COMPRIMIDO', principioAtivo: null, concentracao: '50mg', formaFarmaceutica: null, instrucoes: null }).subscribe();
+    const put = http.expectOne('/api/medicamentos/m1');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body.nome).toBe('Losartana');
+
+    service.reativar('m1').subscribe();
+    expect(http.expectOne('/api/medicamentos/m1/reativar').request.method).toBe('POST');
+
+    service.aviso('m1', 10).subscribe();
+    const aviso = http.expectOne('/api/medicamentos/m1/estoque/aviso');
+    expect(aviso.request.method).toBe('PUT');
+    expect(aviso.request.body).toEqual({ diasParaAviso: 10 });
+  });
 });

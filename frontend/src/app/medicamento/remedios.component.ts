@@ -1,6 +1,6 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -38,8 +38,15 @@ export class RemediosComponent implements OnInit {
 
   readonly pacienteId = input.required<string>();
 
-  /** null = ainda carregando; [] = carregou e não tem nenhum. */
-  readonly remedios = signal<Medicamento[] | null>(null);
+  private readonly router = inject(Router);
+
+  /** Todos, ativos e parados. null = ainda carregando. */
+  private readonly todos = signal<Medicamento[] | null>(null);
+  /** Os que a pessoa toma hoje. null = ainda carregando; [] = carregou e não tem nenhum. */
+  readonly remedios = computed(() => this.todos()?.filter((r) => r.ativo) ?? null);
+  /** Os que a pessoa parou de tomar (ficam guardados com o histórico). */
+  readonly parados = computed(() => (this.todos() ?? []).filter((r) => !r.ativo));
+  readonly mostrandoParados = signal(false);
 
   readonly quantidadeTexto = quantidadeTexto;
   readonly diasTexto = diasTexto;
@@ -63,8 +70,8 @@ export class RemediosComponent implements OnInit {
   }
 
   carregar(): void {
-    this.medicamentos.listar(this.pacienteId()).subscribe({
-      next: (lista) => this.remedios.set(lista),
+    this.medicamentos.listar(this.pacienteId(), true).subscribe({
+      next: (lista) => this.todos.set(lista),
       error: (erro) => this.avisos.erro(lerProblema(erro).mensagem),
     });
   }
@@ -99,6 +106,17 @@ export class RemediosComponent implements OnInit {
           this.enviando.set(false);
         },
       });
+  }
+
+  /** Voltou a tomar: reativa e leva para a página do remédio, onde se cadastra a receita. */
+  voltarATomar(remedio: Medicamento): void {
+    this.medicamentos.reativar(remedio.id).subscribe({
+      next: (m) => {
+        this.avisos.sucesso('Cadastre a receita de novo.');
+        this.router.navigate(['/medicamentos', m.id]);
+      },
+      error: (erro) => this.avisos.erro(lerProblema(erro).mensagem),
+    });
   }
 
   /** Abre a janela "Comprei mais" e, se a pessoa confirmar, soma no estoque. */
