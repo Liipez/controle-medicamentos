@@ -75,8 +75,24 @@ public class Medicamento extends EntidadeAuditavel {
         this.codigoAnvisa = codigoAnvisa;
     }
 
+    /** Corrige os dados. Trocar a unidade não converte o estoque (a tela avisa). */
+    public void editar(String nome, UnidadeMedida unidade, String principioAtivo, String concentracao,
+                       String formaFarmaceutica, String instrucoes) {
+        this.nome = Objects.requireNonNull(nome);
+        this.unidade = Objects.requireNonNull(unidade);
+        this.principioAtivo = principioAtivo;
+        this.concentracao = concentracao;
+        this.formaFarmaceutica = formaFarmaceutica;
+        this.instrucoes = instrucoes;
+    }
+
     public void desativar() {
         this.ativo = false;
+    }
+
+    /** Voltou a tomar. As receitas antigas continuam encerradas: cadastra-se a receita de novo. */
+    public void reativar() {
+        this.ativo = true;
     }
 
     public UUID getId() { return id; }
