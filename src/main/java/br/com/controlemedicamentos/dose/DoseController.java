@@ -54,6 +54,12 @@ public class DoseController {
         return doses.tomar(UsuarioLogado.id(jwt), doseId, req);
     }
 
+    @PostMapping("/api/doses/{doseId}/desfazer")
+    @Operation(summary = "Desfaz o Tomei / Pulei (devolve ao estoque). Até o fim do dia seguinte")
+    public RegistroDoseResponse desfazer(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID doseId) {
+        return doses.desfazer(UsuarioLogado.id(jwt), doseId);
+    }
+
     @PostMapping("/api/doses/{doseId}/pular")
     @Operation(summary = "Pulei: marca a dose como pulada, com o motivo (não mexe no estoque)")
     public RegistroDoseResponse pular(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID doseId,
