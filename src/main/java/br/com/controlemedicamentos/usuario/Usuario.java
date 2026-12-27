@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Objects;
@@ -43,6 +44,10 @@ public class Usuario extends EntidadeAuditavel {
     @Column(nullable = false)
     private boolean ativo = true;
 
+    /** Quando a senha mudou pela última vez: tokens emitidos antes disso não valem mais. */
+    @Column(name = "senha_alterada_em")
+    private Instant senhaAlteradaEm;
+
     protected Usuario() {
         // JPA
     }
@@ -56,6 +61,20 @@ public class Usuario extends EntidadeAuditavel {
 
     public static String normalizarEmail(String email) {
         return Objects.requireNonNull(email).trim().toLowerCase(Locale.ROOT);
+    }
+
+    public void alterarNome(String nome) {
+        this.nome = Objects.requireNonNull(nome);
+    }
+
+    public void alterarEmail(String email) {
+        this.email = normalizarEmail(email);
+    }
+
+    /** @param novoHash senha já codificada pelo PasswordEncoder */
+    public void alterarSenha(String novoHash, Instant agora) {
+        this.senhaHash = Objects.requireNonNull(novoHash);
+        this.senhaAlteradaEm = Objects.requireNonNull(agora);
     }
 
     public void vincularTelegram(String chatId) {
@@ -78,4 +97,5 @@ public class Usuario extends EntidadeAuditavel {
     public String getTelegramChatId() { return telegramChatId; }
     public ZoneId getFusoHorario() { return fusoHorario; }
     public boolean isAtivo() { return ativo; }
+    public Instant getSenhaAlteradaEm() { return senhaAlteradaEm; }
 }

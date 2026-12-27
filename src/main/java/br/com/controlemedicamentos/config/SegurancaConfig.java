@@ -12,6 +12,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import br.com.controlemedicamentos.usuario.UsuarioRepository;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -82,10 +84,13 @@ public class SegurancaConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey chaveJwt) {
+    JwtDecoder jwtDecoder(SecretKey chaveJwt, UsuarioRepository usuarios) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(chaveJwt).macAlgorithm(MacAlgorithm.HS256).build();
-        // Além da assinatura e da validade (exp), confere que o token foi emitido por esta API.
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(TokenService.EMISSOR));
+        // Além da assinatura e da validade (exp), confere que o token foi emitido por esta API
+        // e que não é de antes da última troca de senha.
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(TokenService.EMISSOR),
+                new TokenDepoisDaSenhaValidator(usuarios)));
         return decoder;
     }
 
