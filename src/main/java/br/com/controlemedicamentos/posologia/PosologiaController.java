@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +40,13 @@ public class PosologiaController {
     @Operation(summary = "Lista as receitas de um medicamento (ativas primeiro)")
     public List<PosologiaResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID medicamentoId) {
         return posologias.listar(UsuarioLogado.id(jwt), medicamentoId);
+    }
+
+    @PutMapping("/api/posologias/{posologiaId}")
+    @Operation(summary = "Muda a receita a partir de agora (encerra a antiga e cria a nova; o histórico fica)")
+    public PosologiaResponse editar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID posologiaId,
+                                    @Valid @RequestBody PosologiaRequest req) {
+        return posologias.editar(UsuarioLogado.id(jwt), posologiaId, req);
     }
 
     @PostMapping("/api/posologias/{posologiaId}/encerrar")

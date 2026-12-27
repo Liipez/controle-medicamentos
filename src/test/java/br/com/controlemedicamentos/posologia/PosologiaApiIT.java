@@ -28,9 +28,11 @@ import java.util.UUID;
 
 import static br.com.controlemedicamentos.Cenario.sp;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -170,6 +172,108 @@ class PosologiaApiIT {
 
         mvc.perform(post("/api/posologias/{id}/encerrar", posologiaId).header("Authorization", bearer(tokenFelipe)))
                 .andExpect(status().isUnprocessableEntity());
+    }
+
+    // ---- editar receita -------------------------------------------------------------
+
+    static final String NOVOS_HORARIOS = """
+            {"tipo": "HORARIOS_FIXOS", "quantidadePorDose": 1, "horarios": ["09:00", "21:00"]}
+            """;
+
+    @Test
+    void editarReceitaEncerraAAntigaECriaANova() throws Exception {
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+
+        String nova = idDe(editar(tokenFelipe, antiga, NOVOS_HORARIOS)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ativa").value(true))
+                .andExpect(jsonPath("$.horarios", contains("09:00:00", "21:00:00")))
+                .andExpect(jsonPath("$.proximasDoses[0]").value("2026-12-05T21:00:00-03:00")));
+
+        assertThat(nova).isNotEqualTo(antiga);
+        mvc.perform(get("/api/medicamentos/{id}/posologias", losartana.getId()).header("Authorization", bearer(tokenFelipe)))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].id").value(nova))
+                .andExpect(jsonPath("$[1].id").value(antiga))
+                .andExpect(jsonPath("$[1].ativa").value(false));
+    }
+
+    @Test
+    void editarDepoisDeTomarADoseDaManhaMantemADoseTomada() throws Exception {
+        relogio.definir(sp(2026, 12, 5, 7, 0));
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+        relogio.definir(sp(2026, 12, 5, 8, 5));
+        String dose08h = JsonPath.read(agendaDeHoje(), "$.doses[0].id");
+        mvc.perform(post("/api/doses/{id}/tomar", dose08h).header("Authorization", bearer(tokenFelipe)))
+                .andExpect(status().isOk());
+
+        relogio.definir(sp(2026, 12, 5, 10, 0));
+        editar(tokenFelipe, antiga, NOVOS_HORARIOS).andExpect(status().isOk());
+
+        String agenda = agendaDeHoje();
+        assertThat(JsonPath.<java.util.List<String>>read(agenda, "$.doses[*].horario"))
+                .containsExactly("2026-12-05T08:00:00-03:00", "2026-12-05T21:00:00-03:00");
+        assertThat(JsonPath.<java.util.List<String>>read(agenda, "$.doses[*].status"))
+                .containsExactly("TOMADA", "PENDENTE");
+    }
+
+    @Test
+    void editarComDataDeInicioNoPassadoComecaHoje() throws Exception {
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+
+        editar(tokenFelipe, antiga, """
+                {"tipo": "HORARIOS_FIXOS", "quantidadePorDose": 1, "horarios": ["09:00"], "dataInicio": "2026-11-01"}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dataInicio").value("2026-12-05"));
+    }
+
+    @Test
+    void editarReceitaEncerradaRetorna422() throws Exception {
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+        mvc.perform(post("/api/posologias/{id}/encerrar", antiga).header("Authorization", bearer(tokenFelipe)));
+
+        editar(tokenFelipe, antiga, NOVOS_HORARIOS)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Esta receita já foi encerrada"));
+    }
+
+    @Test
+    void editarComDadosErradosNaoEncerraAAntiga() throws Exception {
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+
+        editar(tokenFelipe, antiga, """
+                {"tipo": "INTERVALO", "quantidadePorDose": 1, "intervaloHoras": 8}
+                """).andExpect(status().isUnprocessableEntity());
+
+        mvc.perform(get("/api/medicamentos/{id}/posologias", losartana.getId()).header("Authorization", bearer(tokenFelipe)))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].ativa").value(true));
+    }
+
+    @Test
+    void editarSemPermissaoRetorna403() throws Exception {
+        String antiga = idDe(criar(tokenFelipe, losartana.getId(), HORARIOS_FIXOS));
+        Usuario ana = cenario.usuario("Ana", "ana@exemplo.com");
+        cenario.vinculo(ana, maria, PapelVinculo.FAMILIAR, true, true);
+
+        editar(tokenDeOutro(ana), antiga, NOVOS_HORARIOS).andExpect(status().isForbidden());
+    }
+
+    private ResultActions editar(String token, String posologiaId, String corpo) throws Exception {
+        return mvc.perform(put("/api/posologias/{id}", posologiaId)
+                .header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo));
+    }
+
+    private String agendaDeHoje() throws Exception {
+        return mvc.perform(get("/api/pacientes/{id}/agenda", maria.getId()).header("Authorization", bearer(tokenFelipe)))
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    private static String idDe(ResultActions r) throws Exception {
+        return JsonPath.read(r.andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     private ResultActions criar(String token, UUID medicamentoId, String corpo) throws Exception {
