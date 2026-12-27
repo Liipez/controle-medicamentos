@@ -116,3 +116,25 @@ h3 {
   align-items: center;
   gap: 4px;
 }
+
+.ajuda {
+  margin: -4px 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mais-opcoes {
+  margin: 4px 0 12px;
+
+  summary {
+    cursor: pointer;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: var(--azul-bula);
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}

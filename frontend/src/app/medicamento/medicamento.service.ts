@@ -64,6 +64,11 @@ export class MedicamentoService {
     return this.http.post<Posologia>(`/api/medicamentos/${id}/posologias`, dados);
   }
 
+  /** Troca a receita: a antiga é encerrada hoje e a nova vale daqui para a frente. */
+  editarReceita(posologiaId: string, dados: PosologiaRequest): Observable<Posologia> {
+    return this.http.put<Posologia>(`/api/posologias/${posologiaId}`, dados);
+  }
+
   encerrarReceita(posologiaId: string): Observable<Posologia> {
     return this.http.post<Posologia>(`/api/posologias/${posologiaId}/encerrar`, {});
   }

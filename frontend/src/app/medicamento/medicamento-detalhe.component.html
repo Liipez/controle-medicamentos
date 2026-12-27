@@ -93,9 +93,12 @@
             </div>
           }
         </mat-card-content>
-        <mat-card-actions align="end">
-          <button mat-button (click)="encerrarReceita(p)">Encerrar receita</button>
-        </mat-card-actions>
+        @if (r.ativo) {
+          <mat-card-actions align="end">
+            <button mat-button (click)="encerrarReceita(p)">Encerrar receita</button>
+            <button mat-stroked-button (click)="editarReceita(p)"><mat-icon>edit</mat-icon>Editar receita</button>
+          </mat-card-actions>
+        }
       </mat-card>
     } @empty {
       <p class="vazio">Sem receita. Cadastre os horários para as doses aparecerem na tela Hoje.</p>
@@ -103,7 +106,10 @@
 
     @if (r.ativo) {
       @if (mostrandoFormulario()) {
-        <h3>Nova receita</h3>
+        <h3>{{ editando() ? 'Editar receita' : 'Nova receita' }}</h3>
+        @if (editando()) {
+          <p class="ajuda">A mudança vale daqui para a frente. O que já foi registrado não muda.</p>
+        }
         <form [formGroup]="form" (ngSubmit)="cadastrarReceita()" class="formulario">
           <mat-button-toggle-group formControlName="tipo" class="tipo" aria-label="Formato da receita">
             <mat-button-toggle value="HORARIOS_FIXOS">Horários certos</mat-button-toggle>
@@ -154,11 +160,30 @@
             <mat-hint>Vazio = uso contínuo</mat-hint>
           </mat-form-field>
 
-          <button mat-flat-button type="submit" [disabled]="!formularioValido() || enviando()">Cadastrar receita</button>
-          <button mat-button type="button" (click)="mostrandoFormulario.set(false)">Cancelar</button>
+          <details class="mais-opcoes">
+            <summary>Mais opções</summary>
+            <mat-form-field appearance="outline">
+              <mat-label>Começa em</mat-label>
+              <input matInput type="date" formControlName="dataInicio" [min]="hoje" />
+              <mat-hint>Vazio = a partir de hoje</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Até quanto tempo depois do horário ainda conta como em dia</mat-label>
+              <mat-select formControlName="toleranciaMinutos">
+                @for (t of TOLERANCIAS; track t.minutos) {
+                  <mat-option [value]="t.minutos">{{ t.texto }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </details>
+
+          <button mat-flat-button type="submit" [disabled]="!formularioValido() || enviando()">
+            {{ editando() ? 'Salvar receita' : 'Cadastrar receita' }}
+          </button>
+          <button mat-button type="button" (click)="cancelarReceita()">Cancelar</button>
         </form>
       } @else {
-        <button mat-stroked-button class="largo" (click)="mostrandoFormulario.set(true)">
+        <button mat-stroked-button class="largo" (click)="novaReceita()">
           <mat-icon>add</mat-icon>
           Nova receita
         </button>

@@ -76,7 +76,7 @@ describe('MedicamentoDetalheComponent', () => {
     const req = http.expectOne({ method: 'POST', url: '/api/medicamentos/m1/posologias' });
     expect(req.request.body).toEqual({
       tipo: 'HORARIOS_FIXOS', quantidadePorDose: 1, intervaloHoras: null, horarioInicio: null,
-      horarios: ['08:00', '20:00'], dataInicio: null, dataFim: null, toleranciaMinutos: null,
+      horarios: ['08:00', '20:00'], dataInicio: null, dataFim: null, toleranciaMinutos: 60,
     });
   });
 
@@ -93,7 +93,7 @@ describe('MedicamentoDetalheComponent', () => {
     const req = http.expectOne({ method: 'POST', url: '/api/medicamentos/m1/posologias' });
     expect(req.request.body).toEqual({
       tipo: 'INTERVALO', quantidadePorDose: 1, intervaloHoras: 8, horarioInicio: '06:00',
-      horarios: null, dataInicio: null, dataFim: '2026-12-31', toleranciaMinutos: null,
+      horarios: null, dataInicio: null, dataFim: '2026-12-31', toleranciaMinutos: 60,
     });
   });
 
@@ -160,5 +160,69 @@ describe('MedicamentoDetalheComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Losartana potássica');
+  });
+
+  // ---- editar receita e mais opções ----
+
+  const botao = (el: HTMLElement, texto: string) =>
+    Array.from(el.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find((b) => b.textContent?.includes(texto));
+
+  it('Mais opções vem fechado e manda data de início e tolerância', () => {
+    const fixture = abrir([]);
+    fixture.componentInstance.mostrandoFormulario.set(true);
+    fixture.detectChanges();
+    const detalhes = fixture.nativeElement.querySelector('details.mais-opcoes') as HTMLDetailsElement;
+    expect(detalhes).toBeTruthy();
+    expect(detalhes.open).toBe(false);
+    expect(detalhes.textContent).toContain('Até quanto tempo depois do horário ainda conta como em dia');
+
+    const tela = fixture.componentInstance;
+    expect(tela.TOLERANCIAS.map((t) => t.minutos)).toEqual([15, 30, 60, 120, 240]);
+    expect(tela.form.controls.toleranciaMinutos.value).toBe(60);
+    tela.form.controls.dataInicio.setValue('2027-01-05');
+    tela.form.controls.toleranciaMinutos.setValue(120);
+    tela.cadastrarReceita();
+
+    const req = http.expectOne({ method: 'POST', url: '/api/medicamentos/m1/posologias' });
+    expect(req.request.body.dataInicio).toBe('2027-01-05');
+    expect(req.request.body.toleranciaMinutos).toBe(120);
+  });
+
+  it('Editar receita abre o formulário preenchido e salva com PUT', () => {
+    const fixture = abrir([receita({ dataFim: '2027-03-01', toleranciaMinutos: 30 })]);
+    botao(fixture.nativeElement, 'Editar receita')!.click();
+    fixture.detectChanges();
+
+    const tela = fixture.componentInstance;
+    expect(tela.form.controls.tipo.value).toBe('HORARIOS_FIXOS');
+    expect(tela.horarios.getRawValue()).toEqual(['08:00', '20:00']);
+    expect(tela.form.controls.dataFim.value).toBe('2027-03-01');
+    expect(tela.form.controls.toleranciaMinutos.value).toBe(30);
+    expect(fixture.nativeElement.textContent).toContain('A mudança vale daqui para a frente. O que já foi registrado não muda.');
+    const salvar = botao(fixture.nativeElement, 'Salvar receita')!;
+    expect(salvar).toBeTruthy();
+    expect(botao(fixture.nativeElement, 'Cadastrar receita')).toBeUndefined();
+
+    tela.horarios.at(1).setValue('21:00');
+    salvar.click();
+
+    const req = http.expectOne({ method: 'PUT', url: '/api/posologias/r1' });
+    expect(req.request.body).toEqual({
+      tipo: 'HORARIOS_FIXOS', quantidadePorDose: 1, intervaloHoras: null, horarioInicio: null,
+      horarios: ['08:00', '21:00'], dataInicio: null, dataFim: '2027-03-01', toleranciaMinutos: 30,
+    });
+    req.flush(receita({ id: 'r2', horarios: ['08:00:00', '21:00:00'] }));
+    http.expectOne('/api/medicamentos/m1/posologias').flush([receita({ id: 'r2', horarios: ['08:00:00', '21:00:00'] })]);
+    http.expectOne('/api/medicamentos/m1/estoque').flush(estoque());
+    expect(tela.editando()).toBeNull();
+  });
+
+  it('editar receita "de X em X horas" preenche intervalo e primeira dose', () => {
+    const fixture = abrir([receita({ tipo: 'INTERVALO', horarios: [], intervaloHoras: 12, horarioInicio: '07:00:00' })]);
+    botao(fixture.nativeElement, 'Editar receita')!.click();
+    const tela = fixture.componentInstance;
+    expect(tela.form.controls.tipo.value).toBe('INTERVALO');
+    expect(tela.form.controls.intervaloHoras.value).toBe(12);
+    expect(tela.form.controls.horarioInicio.value).toBe('07:00');
   });
 });

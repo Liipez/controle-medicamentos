@@ -100,4 +100,14 @@ describe('MedicamentoService', () => {
     expect(aviso.request.method).toBe('PUT');
     expect(aviso.request.body).toEqual({ diasParaAviso: 10 });
   });
+
+  it('editarReceita() faz PUT na receita', () => {
+    service.editarReceita('r1', {
+      tipo: 'HORARIOS_FIXOS', quantidadePorDose: 1, intervaloHoras: null, horarioInicio: null,
+      horarios: ['08:00'], dataInicio: null, dataFim: null, toleranciaMinutos: 60,
+    }).subscribe();
+    const req = http.expectOne('/api/posologias/r1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.horarios).toEqual(['08:00']);
+  });
 });
