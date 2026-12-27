@@ -1,4 +1,4 @@
-<mat-card appearance="outlined" [class.atrasada]="dose().atrasada" [class.feita]="!podeRegistrar()">
+<mat-card appearance="outlined" class="tarja" [attr.data-situacao]="situacao()" [class.feita]="!podeRegistrar()">
   <mat-card-content>
     <div class="linha">
       <span class="hora">{{ hora() }}</span>

@@ -1,9 +1,14 @@
 .remedio {
   margin-bottom: 12px;
+  --tarja: var(--azul-bula);
 }
 
 .remedio.acabando {
-  border-color: var(--mat-sys-error);
+  --tarja: var(--vermelho-tarja);
+}
+
+.titulo strong {
+  font-size: 1.1rem;
 }
 
 .card-link {
@@ -20,8 +25,9 @@
 }
 
 .selo {
-  padding: 2px 10px;
-  border-radius: 12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-weight: 700;
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
   font-size: 14px;

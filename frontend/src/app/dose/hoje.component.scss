@@ -10,6 +10,7 @@
 
   h2 {
     margin: 0;
+    font-size: 2rem;
     text-transform: capitalize;
   }
 }
@@ -26,6 +27,8 @@
   margin-bottom: 12px;
   border-radius: 12px;
   background: var(--mat-sys-secondary-container);
+  border-left: 10px solid var(--amarelo-generico);
+  font-weight: 700;
   color: var(--mat-sys-on-secondary-container);
   text-decoration: none;
 }
