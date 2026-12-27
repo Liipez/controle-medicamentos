@@ -20,8 +20,14 @@ export class DoseService {
     return this.http.get<Agenda>(`/api/pacientes/${pacienteId}/agenda`, { params });
   }
 
-  tomar(doseId: string): Observable<RegistroDose> {
-    return this.http.post<RegistroDose>(`/api/doses/${doseId}/tomar`, {});
+  /** Sem tomadaEm: tomou agora. Com: "2026-12-21T07:40:00-03:00" (tomou mais cedo e registrou depois). */
+  tomar(doseId: string, tomadaEm?: string): Observable<RegistroDose> {
+    return this.http.post<RegistroDose>(`/api/doses/${doseId}/tomar`, tomadaEm ? { tomadaEm } : {});
+  }
+
+  /** Volta a dose para "a tomar" (e devolve o comprimido ao estoque, se tinha baixado). */
+  desfazer(doseId: string): Observable<RegistroDose> {
+    return this.http.post<RegistroDose>(`/api/doses/${doseId}/desfazer`, {});
   }
 
   pular(doseId: string, motivo: string): Observable<RegistroDose> {

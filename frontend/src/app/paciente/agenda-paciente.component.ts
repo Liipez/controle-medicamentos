@@ -18,7 +18,8 @@ import { RegistroDoseService } from '../dose/registro-dose.service';
     }
     @if (agenda()) {
       @for (d of lista(); track d.id) {
-        <app-dose-card [dose]="d" [ocupado]="registro.ocupada(d.id)" (tomar)="tomar(d)" (pular)="pular(d)" />
+        <app-dose-card [dose]="d" [ocupado]="registro.ocupada(d.id)" (tomar)="tomar(d)" (pular)="pular(d)"
+          (outroHorario)="outroHorario(d)" (desfazer)="desfazer(d)" />
       } @empty {
         <p class="vazio">Nenhuma dose neste dia.</p>
       }
@@ -62,6 +63,14 @@ export class AgendaPacienteComponent implements OnInit {
 
   tomar(dose: Dose): void {
     this.registro.tomar(dose, (nova) => this.trocar(nova));
+  }
+
+  outroHorario(dose: Dose): void {
+    this.registro.outroHorario(dose, (nova) => this.trocar(nova));
+  }
+
+  desfazer(dose: Dose): void {
+    this.registro.desfazer(dose, (nova) => this.trocar(nova));
   }
 
   pular(dose: Dose): void {

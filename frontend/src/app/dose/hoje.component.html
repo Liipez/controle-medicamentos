@@ -34,7 +34,8 @@
     <p class="vazio">Nenhuma dose neste dia.</p>
   } @else {
     @for (d of lista(); track d.id) {
-      <app-dose-card [dose]="d" [ocupado]="ocupada(d.id)" (tomar)="tomar(d)" (pular)="pular(d)" />
+      <app-dose-card [dose]="d" [ocupado]="ocupada(d.id)" (tomar)="tomar(d)" (pular)="pular(d)"
+          (outroHorario)="outroHorario(d)" (desfazer)="desfazer(d)" />
     }
   }
 }

@@ -74,6 +74,14 @@ export class HojeComponent implements OnInit {
     this.registro.tomar(dose, (nova) => this.trocar(nova));
   }
 
+  outroHorario(dose: DoseDoDia): void {
+    this.registro.outroHorario(dose, (nova) => this.trocar(nova));
+  }
+
+  desfazer(dose: DoseDoDia): void {
+    this.registro.desfazer(dose, (nova) => this.trocar(nova));
+  }
+
   pular(dose: DoseDoDia): void {
     this.registro.pular(dose, (nova) => this.trocar(nova));
   }

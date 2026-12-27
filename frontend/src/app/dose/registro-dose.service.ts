@@ -4,6 +4,7 @@ import { Dose } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { DoseService } from './dose.service';
+import { OutroHorario, OutroHorarioDialogComponent } from './outro-horario-dialog.component';
 import { PularDialogComponent } from './pular-dialog.component';
 
 /**
@@ -23,11 +24,12 @@ export class RegistroDoseService {
     return this.ocupadas().has(id);
   }
 
-  tomar(dose: Dose, aoMudar: (nova: Dose) => void): void {
+  tomar(dose: Dose, aoMudar: (nova: Dose) => void, tomadaEm?: string): void {
     if (!this.comecar(dose.id)) {
       return;
     }
-    this.doses.tomar(dose.id).subscribe({
+    const pedido = tomadaEm ? this.doses.tomar(dose.id, tomadaEm) : this.doses.tomar(dose.id);
+    pedido.subscribe({
       next: (r) => {
         aoMudar(r.dose);
         if (r.aviso) {
@@ -35,6 +37,43 @@ export class RegistroDoseService {
         } else {
           this.avisos.sucesso('Dose registrada');
         }
+        this.terminar(dose.id);
+      },
+      error: (e) => {
+        this.avisos.erro(lerProblema(e).mensagem);
+        this.terminar(dose.id);
+      },
+    });
+  }
+
+  /** "Tomei em outro horário": pergunta a hora e registra com ela. */
+  outroHorario(dose: Dose, aoMudar: (nova: Dose) => void): void {
+    if (this.ocupada(dose.id)) {
+      return;
+    }
+    this.dialogo
+      .open<OutroHorarioDialogComponent, OutroHorario, string>(OutroHorarioDialogComponent, {
+        data: { horario: dose.horario, medicamento: dose.medicamento },
+        width: '400px',
+        maxWidth: '92vw',
+      })
+      .afterClosed()
+      .subscribe((tomadaEm) => {
+        if (tomadaEm) {
+          this.tomar(dose, aoMudar, tomadaEm);
+        }
+      });
+  }
+
+  /** Volta a dose para "a tomar" (toque errado em Tomei ou Pulei). */
+  desfazer(dose: Dose, aoMudar: (nova: Dose) => void): void {
+    if (!this.comecar(dose.id)) {
+      return;
+    }
+    this.doses.desfazer(dose.id).subscribe({
+      next: (r) => {
+        aoMudar(r.dose);
+        this.avisos.sucesso('Desfeito.');
         this.terminar(dose.id);
       },
       error: (e) => {
