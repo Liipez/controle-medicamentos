@@ -40,6 +40,12 @@ export const routes: Routes = [
           import('./paciente/paciente-detalhe.component').then((m) => m.PacienteDetalheComponent),
       },
       {
+        path: 'medicamentos/:id',
+        title: 'Remédio',
+        loadComponent: () =>
+          import('./medicamento/medicamento-detalhe.component').then((m) => m.MedicamentoDetalheComponent),
+      },
+      {
         path: 'convites',
         title: 'Convites',
         loadComponent: () => import('./vinculo/convites.component').then((m) => m.ConvitesComponent),

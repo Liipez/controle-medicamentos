@@ -153,4 +153,16 @@ describe('HojeComponent', () => {
     const fixture = montar([agenda('Maria', [])], [{ id: 'c1' } as Convite]);
     expect(fixture.nativeElement.textContent).toContain('Você tem 1 convite');
   });
+
+  it('voltar para o dia de hoje pelas setas mostra "Hoje" de novo', () => {
+    const fixture = montar([agenda('Maria', [])]);
+    doses.agenda.mockReturnValue(of([{ ...agenda('Maria', []), data: '2026-12-22' }]));
+
+    fixture.componentInstance.mudarDia(1);
+    fixture.componentInstance.mudarDia(-1);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.ehHoje()).toBe(true);
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Hoje');
+  });
 });

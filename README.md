@@ -54,15 +54,18 @@ npx ng serve
 
 Abra http://localhost:4200. O `ng serve` repassa as chamadas `/api` para a porta 8080 (`proxy.conf.json`).
 
-| Tela | Status |
+| Tela | O que faz |
 |---|---|
-| Entrar / Criar conta | ✅ |
-| Hoje (doses do dia, tomei, pulei) | ✅ |
-| F1 – Pacientes | 🚧 [guia](docs/missao-f1-pacientes.md) |
-| F2 – Remédios e estoque | ⏳ |
-| F3 – Receita | ⏳ |
-| F4 – Painel | ⏳ |
-| F5 – Pessoas e convites | ⏳ |
+| Entrar / Criar conta | Login e cadastro com os consentimentos da LGPD |
+| Hoje | Doses do dia de todos os pacientes, Tomei / Pulei, navegação entre dias, aviso de convite |
+| Pacientes | Lista e cadastro de pacientes |
+| Paciente → Remédios | Remédios com estoque, "dias restantes", selo **Acabando**, cadastro e **Comprei mais** |
+| Remédio | Estoque com histórico, **Corrigir quantidade**, receitas (horários certos ou de X em X horas), encerrar receita, **Parou de tomar** |
+| Paciente → Painel | Adesão em % (7 ou 30 dias), gráfico dia a dia, adesão por remédio, o que está acabando e **PDF para o médico** |
+| Paciente → Pessoas | Quem cuida, convidar por e-mail, permissões (marcar dose, editar, receber alertas), remover / sair |
+| Convites | Convites recebidos, Aceitar / Recusar |
+
+Testes do front: `npx ng test --watch=false` (Vitest).
 
 ## Stack
 

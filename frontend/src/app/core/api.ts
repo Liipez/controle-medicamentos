@@ -59,7 +59,7 @@ export interface RegistroDose {
   aviso: string | null;
 }
 
-export type PapelVinculo = 'RESPONSAVEL' | 'CUIDADOR' | 'FAMILIAR';
+export type PapelVinculo = 'RESPONSAVEL' | 'CUIDADOR' | 'FAMILIAR' | 'PROPRIO_PACIENTE';
 export type StatusVinculo = 'PENDENTE' | 'ATIVO' | 'REVOGADO';
 
 /** Um convite ou vínculo de cuidado (VinculoResponse no back-end). */
@@ -102,4 +102,139 @@ export interface PacienteRequest {
   nome: string;
   dataNascimento: string | null;
   observacoes: string | null;
+}
+
+/** As unidades que o back-end aceita (UnidadeMedida.java). */
+export type UnidadeMedida = 'COMPRIMIDO' | 'CAPSULA' | 'ML' | 'GOTA' | 'APLICACAO' | 'SACHE' | 'UNIDADE';
+
+/** Um remédio do paciente, com o estoque (MedicamentoResponse.java). */
+export interface Medicamento {
+  id: string;
+  pacienteId: string;
+  nome: string;
+  unidade: UnidadeMedida;
+  principioAtivo: string | null;
+  concentracao: string | null;
+  formaFarmaceutica: string | null;
+  instrucoes: string | null;
+  ativo: boolean;
+  estoque: number;
+  /** Quantos dias ainda dá. null quando ainda não tem receita. */
+  diasRestantes: number | null;
+  estoqueBaixo: boolean;
+}
+
+/** O que mandamos para cadastrar um remédio (MedicamentoRequest.java). */
+export interface MedicamentoRequest {
+  nome: string;
+  unidade: UnidadeMedida;
+  concentracao: string | null;
+  instrucoes: string | null;
+  estoqueInicial: number | null;
+}
+
+export type TipoMovimentacao = 'ENTRADA' | 'BAIXA_DOSE' | 'ESTORNO_DOSE' | 'AJUSTE';
+
+/** Saldo e histórico do estoque (EstoqueResponse.java). */
+export interface Estoque {
+  medicamentoId: string;
+  medicamento: string;
+  unidade: UnidadeMedida;
+  quantidade: number;
+  diasParaAviso: number;
+  diasRestantes: number | null;
+  estoqueBaixo: boolean;
+  /** Da mais nova para a mais antiga. */
+  historico: {
+    tipo: TipoMovimentacao;
+    quantidade: number;
+    observacao: string | null;
+    registradaPor: string | null;
+    /** Instante em UTC, ex.: "2026-12-21T21:00:00Z". */
+    em: string;
+  }[];
+}
+
+export type TipoPosologia = 'HORARIOS_FIXOS' | 'INTERVALO';
+
+/** Uma receita: os horários de um remédio (PosologiaResponse.java). */
+export interface Posologia {
+  id: string;
+  medicamentoId: string;
+  tipo: TipoPosologia;
+  quantidadePorDose: number;
+  intervaloHoras: number | null;
+  /** "06:00" ou "06:00:00" */
+  horarioInicio: string | null;
+  horarios: string[];
+  dataInicio: string;
+  dataFim: string | null;
+  fusoHorario: string;
+  toleranciaMinutos: number;
+  ativa: boolean;
+  /** Já no fuso do paciente. Use horaDe() para mostrar. */
+  proximasDoses: string[];
+}
+
+/** O que mandamos para cadastrar uma receita (PosologiaRequest.java). */
+export interface PosologiaRequest {
+  tipo: TipoPosologia;
+  quantidadePorDose: number;
+  intervaloHoras: number | null;
+  horarioInicio: string | null;
+  horarios: string[] | null;
+  dataInicio: string | null;
+  dataFim: string | null;
+  toleranciaMinutos: number | null;
+}
+
+/** Contagens de doses; adesao em % (0 a 100), null quando nenhuma dose venceu ainda. */
+export interface Numeros {
+  total: number;
+  tomadas: number;
+  puladas: number;
+  perdidas: number;
+  pendentes: number;
+  adesao: number | null;
+}
+
+/** O painel de adesão (PainelResponse.java). */
+export interface Painel {
+  pacienteId: string;
+  paciente: string;
+  de: string;
+  ate: string;
+  geral: Numeros;
+  porDia: { data: string; numeros: Numeros }[];
+  porMedicamento: { medicamento: string; numeros: Numeros }[];
+  estoqueBaixo: {
+    medicamentoId: string;
+    nome: string;
+    quantidade: number;
+    unidade: UnidadeMedida;
+    diasRestantes: number | null;
+  }[];
+}
+
+/** O que cada pessoa pode fazer com o paciente (PermissoesRequest.java). */
+export interface Permissoes {
+  podeEditar: boolean;
+  podeRegistrarDose: boolean;
+  recebeAlertas: boolean;
+}
+
+/** Convite para alguém que já tem conta (ConviteRequest.java). */
+export interface ConviteRequest extends Permissoes {
+  email: string;
+  papel: PapelVinculo;
+}
+
+/** "08:00:00" ou "08:00" → "08:00" */
+export function horaCurta(hora: string): string {
+  return hora.substring(0, 5);
+}
+
+/** "1945-03-10" → "10/03/1945" */
+export function dataBr(data: string): string {
+  return data.split('-').reverse().join('/');
 }

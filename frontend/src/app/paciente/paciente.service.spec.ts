@@ -31,4 +31,10 @@ describe('PacienteService', () => {
     expect(req.request.body).toEqual(maria);
 
   });
-})
+
+  it('buscar() faz GET /api/pacientes/{id}', () => {
+    service.buscar('p1').subscribe();
+
+    expect(http.expectOne('/api/pacientes/p1').request.method).toBe('GET');
+  });
+});

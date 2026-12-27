@@ -1,0 +1,81 @@
+@if (pessoas(); as lista) {
+  @for (p of lista; track p.id) {
+    <mat-card appearance="outlined" class="pessoa">
+      <mat-card-content>
+        <div class="titulo">
+          <strong>{{ p.nome }}{{ p.usuarioId === meuId() ? ' (você)' : '' }}</strong>
+          <span class="papel">{{ PAPEIS[p.papel] }}</span>
+        </div>
+        <div class="sub">{{ p.email }}</div>
+        @if (p.status === 'PENDENTE') {
+          <div class="pendente">Convite enviado, esperando resposta</div>
+        }
+
+        @if (souResponsavel() && p.papel !== 'RESPONSAVEL') {
+          <div class="permissoes">
+            <mat-slide-toggle [checked]="p.podeRegistrarDose" (change)="mudarPermissao(p, 'podeRegistrarDose', $event.checked)">
+              Pode marcar Tomei / Pulei
+            </mat-slide-toggle>
+            <mat-slide-toggle [checked]="p.podeEditar" (change)="mudarPermissao(p, 'podeEditar', $event.checked)">
+              Pode mudar remédios e receitas
+            </mat-slide-toggle>
+            <mat-slide-toggle [checked]="p.recebeAlertas" (change)="mudarPermissao(p, 'recebeAlertas', $event.checked)">
+              Recebe os alertas por e-mail
+            </mat-slide-toggle>
+          </div>
+        }
+      </mat-card-content>
+      @if ((souResponsavel() && p.papel !== 'RESPONSAVEL') || (p.usuarioId === meuId() && p.papel !== 'RESPONSAVEL')) {
+        <mat-card-actions align="end">
+          <button mat-button class="perigo" (click)="remover(p)">
+            @if (p.usuarioId === meuId()) {
+              Sair do cuidado
+            } @else if (p.status === 'PENDENTE') {
+              Cancelar convite
+            } @else {
+              Tirar
+            }
+          </button>
+        </mat-card-actions>
+      }
+    </mat-card>
+  }
+
+  @if (souResponsavel()) {
+    @if (mostrandoFormulario()) {
+      <h3>Convidar alguém</h3>
+      <p class="sub">A pessoa precisa já ter conta no app, com este e-mail.</p>
+      <form [formGroup]="form" (ngSubmit)="convidar()" class="formulario">
+        <mat-form-field appearance="outline">
+          <mat-label>E-mail</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="off" />
+          @if (form.controls.email.errors?.['servidor']; as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>E-mail inválido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Quem é</mat-label>
+          <mat-select formControlName="papel">
+            <mat-option value="FAMILIAR">Familiar</mat-option>
+            <mat-option value="CUIDADOR">Cuidador(a)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="podeRegistrarDose">Pode marcar Tomei / Pulei</mat-checkbox>
+        <mat-checkbox formControlName="podeEditar">Pode mudar remédios e receitas</mat-checkbox>
+        <mat-checkbox formControlName="recebeAlertas">Recebe os alertas por e-mail</mat-checkbox>
+
+        <button mat-flat-button type="submit" [disabled]="form.invalid || enviando()">Enviar convite</button>
+        <button mat-button type="button" (click)="mostrandoFormulario.set(false)">Cancelar</button>
+      </form>
+    } @else {
+      <button mat-stroked-button class="largo" (click)="mostrandoFormulario.set(true)">
+        <mat-icon>person_add</mat-icon>
+        Convidar alguém para ajudar
+      </button>
+    }
+  }
+}

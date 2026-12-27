@@ -1,0 +1,85 @@
+@if (remedios(); as lista) {
+  @for (r of lista; track r.id) {
+    <mat-card appearance="outlined" class="remedio" [class.acabando]="r.estoqueBaixo">
+      <a [routerLink]="['/medicamentos', r.id]" class="card-link">
+        <mat-card-content>
+          <div class="titulo">
+            <strong>{{ r.nome }} {{ r.concentracao }}</strong>
+            @if (r.estoqueBaixo) {
+              <span class="selo">Acabando</span>
+            } @else {
+              <mat-icon>chevron_right</mat-icon>
+            }
+          </div>
+          <div class="sub">{{ quantidadeTexto(r.estoque, r.unidade) }} · {{ diasTexto(r.diasRestantes) }}</div>
+          @if (r.instrucoes) {
+            <div class="sub">{{ r.instrucoes }}</div>
+          }
+        </mat-card-content>
+      </a>
+      <mat-card-actions align="end">
+        <button mat-button (click)="comprei(r)">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Comprei mais
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  } @empty {
+    <p class="vazio">Nenhum remédio cadastrado ainda.</p>
+  }
+}
+
+@if (mostrandoFormulario()) {
+  <h3>Novo remédio</h3>
+
+  <form [formGroup]="form" (ngSubmit)="cadastrar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome do remédio</mat-label>
+      <input matInput formControlName="nome" />
+      @if (form.controls.nome.errors?.['servidor']; as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      } @else if (form.controls.nome.hasError('required')) {
+        <mat-error>Informe o nome</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Concentração (opcional)</mat-label>
+      <input matInput formControlName="concentracao" />
+      <mat-hint>Ex.: 50mg</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Como é contado</mat-label>
+      <mat-select formControlName="unidade">
+        @for (u of unidades; track u) {
+          <mat-option [value]="u">{{ UNIDADES[u].uma }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Quanto tem em casa (opcional)</mat-label>
+      <input matInput type="number" inputmode="decimal" min="0" formControlName="estoqueInicial" />
+      @if (form.controls.estoqueInicial.errors?.['servidor']; as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      } @else if (form.controls.estoqueInicial.hasError('min')) {
+        <mat-error>Não pode ser negativo</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Instruções (opcional)</mat-label>
+      <textarea matInput formControlName="instrucoes" rows="2"></textarea>
+      <mat-hint>Ex.: tomar em jejum</mat-hint>
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="form.invalid || enviando()">Cadastrar remédio</button>
+    <button mat-button type="button" (click)="mostrandoFormulario.set(false)">Cancelar</button>
+  </form>
+} @else {
+  <button mat-stroked-button class="novo" (click)="mostrandoFormulario.set(true)">
+    <mat-icon>add</mat-icon>
+    Novo remédio
+  </button>
+}

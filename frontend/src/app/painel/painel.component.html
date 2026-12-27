@@ -1,0 +1,65 @@
+<mat-button-toggle-group
+  [value]="dias()"
+  (change)="mudarPeriodo($event.value)"
+  class="periodo"
+  aria-label="Período"
+>
+  <mat-button-toggle [value]="7">7 dias</mat-button-toggle>
+  <mat-button-toggle [value]="30">30 dias</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (painel(); as p) {
+  <mat-card appearance="outlined" class="geral">
+    <mat-card-content>
+      <div class="numero" [class]="faixa(p.geral)">{{ porcento(p.geral) }}</div>
+      @if (p.geral.adesao === null) {
+        <div>Ainda não dá para calcular: nenhuma dose venceu entre {{ dataBr(p.de) }} e {{ dataBr(p.ate) }}.</div>
+      } @else {
+        <div>das doses tomadas, de {{ dataBr(p.de) }} a {{ dataBr(p.ate) }}</div>
+      }
+      <div class="contagens">
+        <span>✓ {{ p.geral.tomadas }} tomadas</span>
+        <span>{{ p.geral.puladas }} puladas</span>
+        <span>{{ p.geral.perdidas }} não registradas</span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <h3>Dia a dia</h3>
+  <div class="grafico" role="img" [attr.aria-label]="'Adesão por dia nos últimos ' + dias() + ' dias'">
+    @for (d of p.porDia; track d.data) {
+      <div class="coluna" [title]="dataBr(d.data) + ': ' + porcento(d.numeros)">
+        <div class="barra" [class]="faixa(d.numeros)" [style.height.%]="altura(d.numeros)"></div>
+        @if (dias() === 7) {
+          <span class="rotulo">{{ diaDoMes(d.data) }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <h3>Por remédio</h3>
+  @for (m of p.porMedicamento; track m.medicamento) {
+    <div class="remedio">
+      <span>{{ m.medicamento }}</span>
+      <strong [class]="faixa(m.numeros)">{{ porcento(m.numeros) }}</strong>
+    </div>
+  } @empty {
+    <p class="vazio">Nenhuma dose neste período.</p>
+  }
+
+  @if (p.estoqueBaixo.length > 0) {
+    <h3>Acabando</h3>
+    @for (e of p.estoqueBaixo; track e.medicamentoId) {
+      <div class="remedio">
+        <span>{{ e.nome }}</span>
+        <span class="sub">{{ quantidadeTexto(e.quantidade, e.unidade) }} · {{ diasTexto(e.diasRestantes) }}</span>
+      </div>
+    }
+  }
+}
+
+<button mat-stroked-button class="pdf" (click)="baixarPdf()" [disabled]="baixando()">
+  <mat-icon>picture_as_pdf</mat-icon>
+  {{ baixando() ? 'Gerando…' : 'Baixar relatório PDF (30 dias)' }}
+</button>
+<p class="dica">Para levar na consulta com o médico.</p>

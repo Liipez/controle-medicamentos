@@ -1,0 +1,105 @@
+.voltar {
+  margin-left: -12px;
+}
+
+h2 {
+  margin-bottom: 4px;
+}
+
+h3 {
+  margin: 24px 0 8px;
+}
+
+.sub {
+  margin-top: 4px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.parado {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.estoque.acabando {
+  border-color: var(--mat-sys-error);
+}
+
+.saldo {
+  font: var(--mat-sys-headline-small);
+}
+
+.selo {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 14px;
+}
+
+.receita {
+  margin-bottom: 12px;
+}
+
+.historico {
+  margin: 12px 0;
+
+  summary {
+    cursor: pointer;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    color: var(--mat-sys-primary);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.vazio {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tipo {
+  margin-bottom: 16px;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.linha-horario {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.largo {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.perigo {
+  margin-top: 32px;
+  color: var(--mat-sys-error);
+}
