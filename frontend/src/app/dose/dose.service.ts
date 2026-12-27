@@ -14,6 +14,12 @@ export class DoseService {
     return this.http.get<Agenda[]>('/api/agenda', { params });
   }
 
+  /** As doses do dia de um paciente só (aba Hoje da página dele). */
+  agendaDoPaciente(pacienteId: string, data?: string): Observable<Agenda> {
+    const params = data ? new HttpParams().set('data', data) : undefined;
+    return this.http.get<Agenda>(`/api/pacientes/${pacienteId}/agenda`, { params });
+  }
+
   tomar(doseId: string): Observable<RegistroDose> {
     return this.http.post<RegistroDose>(`/api/doses/${doseId}/tomar`, {});
   }

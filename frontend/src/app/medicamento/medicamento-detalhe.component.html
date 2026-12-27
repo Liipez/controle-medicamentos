@@ -1,5 +1,5 @@
 @if (remedio(); as r) {
-  <a mat-button [routerLink]="['/pacientes', r.pacienteId]" class="voltar">
+  <a mat-button [routerLink]="['/pacientes', r.pacienteId]" [queryParams]="{ aba: 'remedios' }" class="voltar">
     <mat-icon>arrow_back</mat-icon>
     Voltar ao paciente
   </a>

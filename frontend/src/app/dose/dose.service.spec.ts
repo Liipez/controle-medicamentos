@@ -37,4 +37,11 @@ describe('DoseService', () => {
     service.convitesPendentes().subscribe();
     http.expectOne('/api/convites');
   });
+
+  it('agendaDoPaciente pede a agenda de um paciente só', () => {
+    service.agendaDoPaciente('p1').subscribe();
+    http.expectOne('/api/pacientes/p1/agenda');
+    service.agendaDoPaciente('p1', '2026-12-21').subscribe();
+    http.expectOne('/api/pacientes/p1/agenda?data=2026-12-21');
+  });
 });

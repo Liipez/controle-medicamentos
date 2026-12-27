@@ -95,6 +95,10 @@ export interface Paciente {
   nome: string;
   dataNascimento: string | null;
   observacoes: string | null;
+  /** O meu papel com este paciente: decide o que a tela mostra. */
+  meuPapel: PapelVinculo;
+  podeEditar: boolean;
+  podeRegistrarDose: boolean;
 }
 
 /** O que mandamos para cadastrar (PacienteRequest.java). */

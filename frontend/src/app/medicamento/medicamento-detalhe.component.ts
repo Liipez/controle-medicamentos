@@ -265,7 +265,7 @@ export class MedicamentoDetalheComponent implements OnInit {
       this.medicamentos.desativar(r.id).subscribe({
         next: () => {
           this.avisos.sucesso('Remédio desativado');
-          this.router.navigate(['/pacientes', r.pacienteId]);
+          this.router.navigate(['/pacientes', r.pacienteId], { queryParams: { aba: 'remedios' } });
         },
         error: (erro) => this.avisos.erro(lerProblema(erro).mensagem),
       });

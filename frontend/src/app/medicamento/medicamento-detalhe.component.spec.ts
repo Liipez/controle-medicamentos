@@ -120,7 +120,7 @@ describe('MedicamentoDetalheComponent', () => {
     fixture.componentInstance.desativar();
 
     http.expectOne('/api/medicamentos/m1/desativar').flush(remedio({ ativo: false }));
-    expect(navegar).toHaveBeenCalledWith(['/pacientes', 'p1']);
+    expect(navegar).toHaveBeenCalledWith(['/pacientes', 'p1'], { queryParams: { aba: 'remedios' } });
   });
 
   it('encerrar receita não faz nada se a pessoa desistir', () => {
