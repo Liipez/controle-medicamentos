@@ -19,6 +19,18 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/cadastro.component').then((m) => m.CadastroComponent),
   },
   {
+    path: 'esqueci-senha',
+    canActivate: [visitanteGuard],
+    title: 'Esqueci minha senha',
+    loadComponent: () => import('./auth/esqueci-senha.component').then((m) => m.EsqueciSenhaComponent),
+  },
+  {
+    // Sem guarda: o link do e-mail funciona mesmo com alguém logado neste aparelho.
+    path: 'redefinir-senha',
+    title: 'Senha nova',
+    loadComponent: () => import('./auth/redefinir-senha.component').then((m) => m.RedefinirSenhaComponent),
+  },
+  {
     path: '',
     canActivate: [logadoGuard],
     loadComponent: () => import('./layout/casca.component').then((m) => m.CascaComponent),
@@ -49,6 +61,11 @@ export const routes: Routes = [
         path: 'convites',
         title: 'Convites',
         loadComponent: () => import('./vinculo/convites.component').then((m) => m.ConvitesComponent),
+      },
+      {
+        path: 'conta',
+        title: 'Minha conta',
+        loadComponent: () => import('./conta/minha-conta.component').then((m) => m.MinhaContaComponent),
       },
       { path: '', pathMatch: 'full', redirectTo: 'hoje' },
     ],

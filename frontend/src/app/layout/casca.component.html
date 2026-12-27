@@ -9,6 +9,10 @@
   @if (usuario(); as u) {
     <div class="quem" mat-menu-item disabled>{{ u.nome }}</div>
   }
+  <a mat-menu-item routerLink="/conta">
+    <mat-icon>manage_accounts</mat-icon>
+    <span>Minha conta</span>
+  </a>
   <button mat-menu-item (click)="sair()">
     <mat-icon>logout</mat-icon>
     <span>Sair</span>
