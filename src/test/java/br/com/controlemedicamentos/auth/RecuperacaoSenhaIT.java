@@ -97,10 +97,23 @@ class RecuperacaoSenhaIT {
     void pedidoNovoInvalidaOAnterior() throws Exception {
         pedir("felipe@exemplo.com");
         String primeiro = ultimoToken();
+        relogio.avancar(Duration.ofMinutes(2));
         pedir("felipe@exemplo.com");
 
         redefinir(primeiro, "senha-nova-123").andExpect(status().isUnprocessableEntity());
         redefinir(ultimoToken(), "senha-nova-123").andExpect(status().isNoContent());
+    }
+
+    @Test
+    void pedidosSeguidosMandamUmEmailSo() throws Exception {
+        // Sem limite, alguém poderia encher a caixa da pessoa e gastar a cota de e-mails do app
+        pedir("felipe@exemplo.com").andExpect(status().isNoContent());
+        String primeiro = ultimoToken();
+        pedir("felipe@exemplo.com").andExpect(status().isNoContent());
+        pedir("felipe@exemplo.com").andExpect(status().isNoContent());
+
+        assertThat(carteiro.enviados()).hasSize(1);
+        redefinir(primeiro, "senha-nova-123").andExpect(status().isNoContent());
     }
 
     @Test

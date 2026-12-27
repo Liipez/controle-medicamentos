@@ -13,6 +13,9 @@ public interface RedefinicaoSenhaRepository extends JpaRepository<RedefinicaoSen
 
     Optional<RedefinicaoSenha> findByTokenHash(String tokenHash);
 
+    /** Já pediu há pouco? (limite de um e-mail por minuto por conta) */
+    boolean existsByUsuarioIdAndCriadoEmAfter(UUID usuarioId, Instant desde);
+
     /** Um pedido novo cancela os anteriores ainda abertos: só o último link vale. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update RedefinicaoSenha r set r.usadoEm = :agora where r.usuario.id = :usuarioId and r.usadoEm is null")

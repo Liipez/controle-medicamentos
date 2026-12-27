@@ -33,6 +33,8 @@ public class RecuperacaoSenhaService {
 
     private static final Logger log = LoggerFactory.getLogger(RecuperacaoSenhaService.class);
     static final Duration VALIDADE = Duration.ofHours(1);
+    /** Um e-mail por minuto por conta: sem isso, dá para encher a caixa da pessoa e gastar a cota do app. */
+    static final Duration INTERVALO_MINIMO = Duration.ofMinutes(1);
     private static final String LINK_INVALIDO = "Este link não vale mais. Peça outro.";
 
     private final UsuarioRepository usuarios;
@@ -67,6 +69,9 @@ public class RecuperacaoSenhaService {
         }
 
         Instant agora = relogio.instant();
+        if (pedidos.existsByUsuarioIdAndCriadoEmAfter(u.getId(), agora.minus(INTERVALO_MINIMO))) {
+            return; // o link do pedido anterior continua valendo
+        }
         pedidos.cancelarAbertos(u.getId(), agora);
         byte[] bytes = new byte[32];
         aleatorio.nextBytes(bytes);
