@@ -179,3 +179,9 @@ a.card-link {
   color: inherit;
   font-weight: 400;
 }
+
+/* Página do paciente: as 4 abas cabem num celular de 390px sem precisar rolar. */
+.abas-paciente .mat-mdc-tab {
+  min-width: 0;
+  padding: 0 8px;
+}

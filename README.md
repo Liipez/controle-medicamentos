@@ -32,6 +32,8 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Agenda do dia + marcar tomei/pulei | ✅ |
 | Convidar familiar | ✅ |
 | Painel de adesão | ✅ |
+| Corrigir e desfazer (editar paciente, remédio e receita, desfazer dose, remédios parados) | ✅ |
+| Minha conta, Esqueci minha senha, convite para quem ainda não tem conta | ✅ |
 
 ## Front-end (Angular)
 
@@ -57,13 +59,17 @@ Abra http://localhost:4200. O `ng serve` repassa as chamadas `/api` para a porta
 | Tela | O que faz |
 |---|---|
 | Entrar / Criar conta | Login e cadastro com os consentimentos da LGPD |
-| Hoje | Doses do dia de todos os pacientes, Tomei / Pulei, navegação entre dias, aviso de convite |
+| Esqueci minha senha / Senha nova | Link por e-mail que vale 1 hora e uma vez só |
+| Hoje | Doses do dia de todos os pacientes, Tomei / Pulei, **Tomei em outro horário**, **Desfazer**, navegação entre dias, aviso de convite |
 | Pacientes | Lista e cadastro de pacientes |
-| Paciente → Remédios | Remédios com estoque, "dias restantes", selo **Acabando**, cadastro e **Comprei mais** |
-| Remédio | Estoque com histórico, **Corrigir quantidade**, receitas (horários certos ou de X em X horas), encerrar receita, **Parou de tomar** |
+| Paciente | **Editar** e **Excluir paciente** (só o responsável, digitando o nome) |
+| Paciente → Hoje | As doses do dia só deste paciente, com os mesmos botões |
+| Paciente → Remédios | Remédios com estoque, "dias restantes", selo **Acabando**, cadastro, **Comprei mais** e **remédios parados** (Voltar a tomar) |
+| Remédio | **Editar**, estoque com histórico, **Corrigir quantidade**, **quando avisar que está acabando**, receitas (horários certos ou de X em X horas, **Mais opções**: início e tolerância), **Editar receita**, encerrar receita, **Parou de tomar** |
 | Paciente → Painel | Adesão em % (7 ou 30 dias), gráfico dia a dia, adesão por remédio, o que está acabando e **PDF para o médico** |
-| Paciente → Pessoas | Quem cuida, convidar por e-mail, permissões (marcar dose, editar, receber alertas), remover / sair |
+| Paciente → Pessoas | Quem cuida, convidar por e-mail (mesmo quem ainda não tem conta, com **Mandar no WhatsApp**), permissões (marcar dose, editar, receber alertas), remover / sair |
 | Convites | Convites recebidos, Aceitar / Recusar |
+| Minha conta | Mudar nome e e-mail, trocar a senha (desconecta os outros aparelhos), **Baixar meus dados**, **Excluir a conta** |
 
 Testes do front: `npx ng test --watch=false` (Vitest).
 
@@ -97,7 +103,8 @@ O perfil `dev` traz chaves de desenvolvimento. Em produção, defina:
 | `JWT_SEGREDO` | Base64, ≥ 32 bytes (`openssl rand -base64 32`) |
 | `CRIPTOGRAFIA_CHAVE` | Base64, exatamente 32 bytes (`openssl rand -base64 32`) |
 | `PORT` | porta HTTP (padrão 8080) |
-| `EMAIL_HABILITADO`, `MAIL_*`, `EMAIL_REMETENTE` | envio de e-mail (opcional, veja [`docs/deploy.md`](docs/deploy.md)) |
+| `EMAIL_HABILITADO`, `MAIL_*`, `EMAIL_REMETENTE` | envio de e-mail (opcional, veja [`docs/deploy.md`](docs/deploy.md)); sem ele não há "Esqueci minha senha" |
+| `FRONT_URL` | endereço do site, usado no link do e-mail "Esqueci minha senha" (padrão `http://localhost:4200`) |
 
 ## Testes
 

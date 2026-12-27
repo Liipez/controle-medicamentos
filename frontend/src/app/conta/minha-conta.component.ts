@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormGroupDirective, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -88,7 +88,8 @@ export class MinhaContaComponent {
       });
   }
 
-  trocarSenha(): void {
+  /** `formulario`: para limpar também o "já enviado" (senão os campos vazios ficam vermelhos). */
+  trocarSenha(formulario?: FormGroupDirective): void {
     if (this.senha.invalid || this.trocandoSenha()) {
       return;
     }
@@ -96,7 +97,11 @@ export class MinhaContaComponent {
     this.trocandoSenha.set(true);
     this.conta.trocarSenha(senhaAtual, novaSenha).subscribe({
       next: () => {
-        this.senha.reset();
+        if (formulario) {
+          formulario.resetForm();
+        } else {
+          this.senha.reset();
+        }
         this.trocandoSenha.set(false);
         this.avisos.sucesso('Senha trocada. Os outros aparelhos vão pedir para entrar de novo.');
       },

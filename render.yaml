@@ -37,6 +37,9 @@ services:
       # Preencha no painel depois que o site existir (veja docs/deploy.md).
       - key: CORS_ORIGENS
         sync: false
+      # O mesmo endereço do site: vai no link do e-mail "Esqueci minha senha".
+      - key: FRONT_URL
+        sync: false
       - key: EMAIL_HABILITADO
         value: "false"
       - key: MAIL_HOST

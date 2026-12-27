@@ -57,7 +57,7 @@ const ABAS = ['hoje', 'remedios', 'painel', 'pessoas'];
       }
     }
 
-    <mat-tab-group [selectedIndex]="indiceAba()" (selectedIndexChange)="trocarAba($event)" mat-stretch-tabs>
+    <mat-tab-group class="abas-paciente" [selectedIndex]="indiceAba()" (selectedIndexChange)="trocarAba($event)" mat-stretch-tabs>
       <mat-tab label="Hoje">
         <ng-template matTabContent>
           <div class="aba"><app-agenda-paciente [pacienteId]="id()" /></div>

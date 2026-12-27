@@ -35,7 +35,7 @@
 
 <section>
   <h2>Trocar a senha</h2>
-  <form [formGroup]="senha" (ngSubmit)="trocarSenha()" class="formulario">
+  <form [formGroup]="senha" #formSenha="ngForm" (ngSubmit)="trocarSenha(formSenha)" class="formulario">
     <mat-form-field appearance="outline">
       <mat-label>Senha atual</mat-label>
       <input matInput type="password" formControlName="senhaAtual" autocomplete="current-password" />

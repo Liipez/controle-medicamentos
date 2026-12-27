@@ -84,6 +84,19 @@ describe('MinhaContaComponent', () => {
     clique.mockRestore();
   });
 
+  it('depois de trocar a senha os campos não ficam vermelhos', () => {
+    conta.trocarSenha.mockReturnValue(of({}));
+    const fixture = montar();
+    fixture.componentInstance.senha.setValue({ senhaAtual: 'velha-123', novaSenha: 'nova-senha-1' });
+    fixture.detectChanges();
+    const form = fixture.nativeElement.querySelectorAll('form')[1] as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(conta.trocarSenha).toHaveBeenCalled();
+    expect(form.querySelectorAll('.mat-form-field-invalid').length).toBe(0);
+  });
+
   it('excluir: pede a senha no diálogo, exclui e volta para Entrar', () => {
     dialogo.open.mockReturnValue({ afterClosed: () => of('minha-senha') });
     conta.excluir.mockReturnValue(of(undefined));
