@@ -67,8 +67,9 @@ export interface Convite {
   id: string;
   pacienteId: string;
   paciente: string;
-  usuarioId: string;
-  nome: string;
+  /** null enquanto o convidado ainda não tem conta (semConta). */
+  usuarioId: string | null;
+  nome: string | null;
   email: string;
   papel: PapelVinculo;
   status: StatusVinculo;
@@ -78,6 +79,8 @@ export interface Convite {
   convidadoPor: string | null;
   criadoEm: string;
   aceitoEm: string | null;
+  /** Convite guardado pelo e-mail: a pessoa ainda não criou a conta. */
+  semConta: boolean;
 }
 
 /**

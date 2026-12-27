@@ -3,12 +3,20 @@
     <mat-card appearance="outlined" class="pessoa">
       <mat-card-content>
         <div class="titulo">
-          <strong>{{ p.nome }}{{ p.usuarioId === meuId() ? ' (você)' : '' }}</strong>
+          <strong>{{ p.nome ?? p.email }}{{ p.usuarioId && p.usuarioId === meuId() ? ' (você)' : '' }}</strong>
           <span class="papel">{{ PAPEIS[p.papel] }}</span>
         </div>
-        <div class="sub">{{ p.email }}</div>
-        @if (p.status === 'PENDENTE') {
-          <div class="pendente">Convite enviado, esperando resposta</div>
+        @if (p.semConta) {
+          <div class="pendente">Ainda não tem conta no app</div>
+          <a mat-stroked-button class="whatsapp" [href]="linkWhatsApp(p)" target="_blank" rel="noopener">
+            <mat-icon>send</mat-icon>
+            Mandar no WhatsApp
+          </a>
+        } @else {
+          <div class="sub">{{ p.email }}</div>
+          @if (p.status === 'PENDENTE') {
+            <div class="pendente">Convite enviado, esperando resposta</div>
+          }
         }
 
         @if (souResponsavel() && p.papel !== 'RESPONSAVEL') {
@@ -44,7 +52,7 @@
   @if (souResponsavel()) {
     @if (mostrandoFormulario()) {
       <h3>Convidar alguém</h3>
-      <p class="sub">A pessoa precisa já ter conta no app, com este e-mail.</p>
+      <p class="sub">Se a pessoa ainda não tiver conta, o convite fica guardado até ela criar a conta com este e-mail.</p>
       <form [formGroup]="form" (ngSubmit)="convidar()" class="formulario">
         <mat-form-field appearance="outline">
           <mat-label>E-mail</mat-label>
