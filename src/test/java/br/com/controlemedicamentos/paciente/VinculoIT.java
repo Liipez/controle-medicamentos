@@ -99,12 +99,76 @@ class VinculoIT {
 
     // ---- erros ---------------------------------------------------------------------
 
+    // ---- convite para quem ainda não tem conta ---------------------------------------
+
+    static final String CONVITE_NOVA = CONVITE_ANA.replace("ana@exemplo.com", "nova@exemplo.com");
+
     @Test
-    void emailSemContaExplicaOQueFazer() throws Exception {
-        convidar(tokenFelipe, CONVITE_ANA.replace("ana@", "ninguem@"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value(
-                        "Não há conta com este e-mail. Peça para a pessoa se cadastrar no app e convide de novo."));
+    void convidarEmailSemContaGuardaOConvite() throws Exception {
+        convidar(tokenFelipe, CONVITE_NOVA)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.semConta").value(true))
+                .andExpect(jsonPath("$.email").value("nova@exemplo.com"))
+                .andExpect(jsonPath("$.nome").doesNotExist())
+                .andExpect(jsonPath("$.usuarioId").doesNotExist())
+                .andExpect(jsonPath("$.status").value("PENDENTE"));
+
+        chamar(get("/api/pacientes/{id}/vinculos", maria.getId()), tokenFelipe)
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[1].email").value("nova@exemplo.com"))
+                .andExpect(jsonPath("$[1].semConta").value(true));
+    }
+
+    @Test
+    void quemSeCadastraComOEmailVeOConviteEAceita() throws Exception {
+        convidar(tokenFelipe, CONVITE_NOVA).andExpect(status().isCreated());
+
+        String tokenNova = JsonPath.read(mvc.perform(post("/api/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"nome": "Nova", "email": "  NOVA@Exemplo.com ", "senha": "senha-de-teste",
+                         "aceitouTermosDeUso": true, "aceitouTratamentoDadosSaude": true}
+                        """)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(),
+                "$.accessToken");
+
+        String convite = JsonPath.read(chamar(get("/api/convites"), tokenNova)
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].paciente").value("Dona Maria"))
+                .andExpect(jsonPath("$[0].semConta").value(false))
+                .andExpect(jsonPath("$[0].nome").value("Nova"))
+                .andReturn().getResponse().getContentAsString(), "$[0].id");
+
+        chamar(post("/api/convites/{id}/aceitar", convite), tokenNova).andExpect(status().isOk());
+        chamar(get("/api/pacientes"), tokenNova).andExpect(jsonPath("$[0].nome").value("Dona Maria"));
+    }
+
+    @Test
+    void convidarDuasVezesOMesmoEmailSemContaRetorna409() throws Exception {
+        convidar(tokenFelipe, CONVITE_NOVA).andExpect(status().isCreated());
+        convidar(tokenFelipe, CONVITE_NOVA.replace("nova@", "NOVA@"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Esta pessoa já tem um convite esperando resposta"));
+    }
+
+    @Test
+    void responsavelCancelaConviteSemConta() throws Exception {
+        String id = idDe(convidar(tokenFelipe, CONVITE_NOVA));
+
+        chamar(delete("/api/vinculos/{id}", id), tokenFelipe).andExpect(status().isNoContent());
+        chamar(get("/api/pacientes/{id}/vinculos", maria.getId()), tokenFelipe).andExpect(jsonPath("$", hasSize(1)));
+        convidar(tokenFelipe, CONVITE_NOVA).andExpect(status().isCreated());
+    }
+
+    @Test
+    void conviteCanceladoNaoApareceParaQuemSeCadastraDepois() throws Exception {
+        String id = idDe(convidar(tokenFelipe, CONVITE_NOVA));
+        chamar(delete("/api/vinculos/{id}", id), tokenFelipe).andExpect(status().isNoContent());
+
+        String tokenNova = JsonPath.read(mvc.perform(post("/api/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"nome": "Nova", "email": "nova@exemplo.com", "senha": "senha-de-teste",
+                         "aceitouTermosDeUso": true, "aceitouTratamentoDadosSaude": true}
+                        """)).andReturn().getResponse().getContentAsString(), "$.accessToken");
+        chamar(get("/api/convites"), tokenNova).andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

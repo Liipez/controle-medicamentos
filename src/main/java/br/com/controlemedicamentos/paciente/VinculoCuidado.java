@@ -31,9 +31,13 @@ public class VinculoCuidado {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
+    /** Nulo enquanto o convidado ainda não tem conta (aí vale o emailConvidado). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    @Column(name = "email_convidado", length = 254)
+    private String emailConvidado;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "paciente_id", nullable = false)
@@ -75,7 +79,7 @@ public class VinculoCuidado {
     }
 
     private VinculoCuidado(Usuario usuario, Paciente paciente, PapelVinculo papel) {
-        this.usuario = Objects.requireNonNull(usuario);
+        this.usuario = usuario;
         this.paciente = Objects.requireNonNull(paciente);
         this.papel = Objects.requireNonNull(papel);
     }
@@ -99,6 +103,29 @@ public class VinculoCuidado {
         v.convidadoPor = convidadoPor;
         v.podeEditar = podeEditar;
         return v;
+    }
+
+    /** Convite para quem ainda não tem conta: fica guardado pelo e-mail até a pessoa se cadastrar. */
+    public static VinculoCuidado conviteParaEmail(String email, Paciente paciente, PapelVinculo papel,
+                                                  Usuario convidadoPor, boolean podeEditar) {
+        VinculoCuidado v = convite(null, paciente, papel, convidadoPor, podeEditar);
+        v.emailConvidado = Usuario.normalizarEmail(email);
+        return v;
+    }
+
+    /** A pessoa convidada criou a conta: o convite passa a ser dela. */
+    public void ligarConta(Usuario conta) {
+        this.usuario = Objects.requireNonNull(conta);
+        this.emailConvidado = null;
+    }
+
+    public boolean isSemConta() {
+        return usuario == null;
+    }
+
+    /** O vínculo é desta pessoa (falso para convite sem conta). */
+    public boolean eDe(UUID usuarioId) {
+        return usuario != null && usuario.getId().equals(usuarioId);
     }
 
     public void aceitar(Instant agora) {
@@ -132,6 +159,7 @@ public class VinculoCuidado {
 
     public UUID getId() { return id; }
     public Usuario getUsuario() { return usuario; }
+    public String getEmailConvidado() { return emailConvidado; }
     public Paciente getPaciente() { return paciente; }
     public PapelVinculo getPapel() { return papel; }
     public StatusVinculo getStatus() { return status; }

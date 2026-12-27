@@ -1,5 +1,6 @@
 package br.com.controlemedicamentos.paciente;
 
+import br.com.controlemedicamentos.usuario.Usuario;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -18,14 +19,18 @@ public record VinculoResponse(
         boolean recebeAlertas,
         String convidadoPor,
         Instant criadoEm,
-        Instant aceitoEm
+        Instant aceitoEm,
+        /** Convite para quem ainda não tem conta: nome e usuarioId vêm vazios, e email é o convidado. */
+        boolean semConta
 ) {
 
     public static VinculoResponse de(VinculoCuidado v) {
+        Usuario u = v.getUsuario();
         return new VinculoResponse(v.getId(), v.getPaciente().getId(), v.getPaciente().getNome(),
-                v.getUsuario().getId(), v.getUsuario().getNome(), v.getUsuario().getEmail(), v.getPapel(),
+                u == null ? null : u.getId(), u == null ? null : u.getNome(),
+                u == null ? v.getEmailConvidado() : u.getEmail(), v.getPapel(),
                 v.getStatus(), v.isPodeEditar(), v.isPodeRegistrarDose(), v.isRecebeAlertas(),
                 v.getConvidadoPor() == null ? null : v.getConvidadoPor().getNome(),
-                v.getCriadoEm(), v.getAceitoEm());
+                v.getCriadoEm(), v.getAceitoEm(), u == null);
     }
 }
