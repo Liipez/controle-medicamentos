@@ -31,6 +31,8 @@ export class HojeComponent implements OnInit {
   readonly carregando = signal(false);
   /** Ids das doses com Tomei/Pulei em andamento (evita mandar duas vezes). */
   private readonly ocupadas = signal<ReadonlySet<string>>(new Set());
+  /** O "hoje" que a API respondeu (no fuso do paciente). */
+  private readonly hojeDaApi = signal<string | null>(null);
   /** Número do último pedido de agenda: resposta de pedido antigo é ignorada. */
   private pedidoAtual = 0;
 
@@ -55,7 +57,9 @@ export class HojeComponent implements OnInit {
   }
 
   mudarDia(dias: number): void {
-    this.dataEscolhida.set(somarDias(this.dia(), dias));
+    const novo = somarDias(this.dia(), dias);
+    // Voltou para o dia de hoje pelas setas: mostra "Hoje" de novo.
+    this.dataEscolhida.set(novo === this.hojeDaApi() ? null : novo);
     this.carregar();
   }
 
@@ -125,6 +129,9 @@ export class HojeComponent implements OnInit {
           return;
         }
         this.agendas.set(a);
+        if (this.dataEscolhida() === null && a.length > 0) {
+          this.hojeDaApi.set(a[0].data);
+        }
         this.carregando.set(false);
       },
       error: (e) => {

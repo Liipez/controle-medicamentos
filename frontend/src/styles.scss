@@ -82,3 +82,8 @@ button.mat-mdc-button-base {
 .erro {
   color: var(--mat-sys-error);
 }
+
+// Os avisos aparecem acima do menu fixo de baixo, sem cobrir Hoje / Pacientes / Convites
+.mat-mdc-snack-bar-container {
+  margin-bottom: 88px !important;
+}

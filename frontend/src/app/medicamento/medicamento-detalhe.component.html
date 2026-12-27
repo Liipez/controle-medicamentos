@@ -1,0 +1,178 @@
+@if (remedio(); as r) {
+  <a mat-button [routerLink]="['/pacientes', r.pacienteId]" class="voltar">
+    <mat-icon>arrow_back</mat-icon>
+    Voltar ao paciente
+  </a>
+
+  <h2>{{ r.nome }} {{ r.concentracao }}</h2>
+  @if (r.instrucoes) {
+    <p class="sub">{{ r.instrucoes }}</p>
+  }
+  @if (!r.ativo) {
+    <p class="parado">Este remédio foi desativado (parou de tomar).</p>
+  }
+
+  <!-- ===== Estoque ===== -->
+  <h3>Estoque</h3>
+  @if (estoque(); as e) {
+    <mat-card appearance="outlined" class="estoque" [class.acabando]="e.estoqueBaixo">
+      <mat-card-content>
+        <div class="saldo">{{ quantidadeTexto(e.quantidade, e.unidade) }}</div>
+        <div class="sub">
+          {{ diasTexto(e.diasRestantes) }}
+          @if (e.estoqueBaixo) {
+            · <span class="selo">Acabando</span>
+          }
+        </div>
+      </mat-card-content>
+      @if (r.ativo) {
+        <mat-card-actions align="end">
+          <button mat-button (click)="corrigir()">
+            <mat-icon>edit</mat-icon>
+            Corrigir
+          </button>
+          <button mat-flat-button (click)="comprei()">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Comprei mais
+          </button>
+        </mat-card-actions>
+      }
+    </mat-card>
+
+    @if (e.historico.length > 0) {
+      <details class="historico">
+        <summary>Histórico do estoque</summary>
+        <ul>
+          @for (m of e.historico; track $index) {
+            <li>
+              <span class="mov">{{ NOMES_MOVIMENTACAO[m.tipo] }}: <strong>{{ sinal(m.quantidade) }}</strong></span>
+              <span class="sub">
+                {{ quando(m.em) }}
+                @if (m.registradaPor) {
+                  · {{ m.registradaPor }}
+                }
+                @if (m.observacao) {
+                  · {{ m.observacao }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+
+  <!-- ===== Receitas ===== -->
+  <h3>Receita</h3>
+  @if (receitas() !== null) {
+    @for (p of receitasAtivas(); track p.id) {
+      <mat-card appearance="outlined" class="receita">
+        <mat-card-content>
+          <strong>{{ receitaTexto(p) }}</strong>
+          <div class="sub">
+            Desde {{ dataBr(p.dataInicio) }} ·
+            {{ p.dataFim ? 'até ' + dataBr(p.dataFim) : 'uso contínuo' }}
+          </div>
+          @if (p.proximasDoses.length > 0) {
+            <div class="sub">
+              Próximas:
+              @for (d of p.proximasDoses.slice(0, 3); track d; let ultima = $last) {
+                {{ diaEHora(d) }}{{ ultima ? '' : ',' }}
+              }
+            </div>
+          }
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-button (click)="encerrarReceita(p)">Encerrar receita</button>
+        </mat-card-actions>
+      </mat-card>
+    } @empty {
+      <p class="vazio">Sem receita. Cadastre os horários para as doses aparecerem na tela Hoje.</p>
+    }
+
+    @if (r.ativo) {
+      @if (mostrandoFormulario()) {
+        <h3>Nova receita</h3>
+        <form [formGroup]="form" (ngSubmit)="cadastrarReceita()" class="formulario">
+          <mat-button-toggle-group formControlName="tipo" class="tipo" aria-label="Formato da receita">
+            <mat-button-toggle value="HORARIOS_FIXOS">Horários certos</mat-button-toggle>
+            <mat-button-toggle value="INTERVALO">De X em X horas</mat-button-toggle>
+          </mat-button-toggle-group>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Quanto por dose ({{ unidadeVarias() }})</mat-label>
+            <input matInput type="number" inputmode="decimal" min="0" formControlName="quantidadePorDose" />
+            <mat-hint>Ex.: 1, ou 0,5 para meio comprimido</mat-hint>
+          </mat-form-field>
+
+          @if (form.controls.tipo.value === 'HORARIOS_FIXOS') {
+            <div formArrayName="horarios">
+              @for (h of horarios.controls; track h; let i = $index) {
+                <div class="linha-horario">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Horário {{ i + 1 }}</mat-label>
+                    <input matInput type="time" [formControlName]="i" />
+                  </mat-form-field>
+                  @if (horarios.length > 1) {
+                    <button mat-icon-button type="button" (click)="removerHorario(i)" aria-label="Tirar este horário">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            <button mat-button type="button" (click)="adicionarHorario()">
+              <mat-icon>add</mat-icon>
+              Mais um horário
+            </button>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>De quantas em quantas horas</mat-label>
+              <input matInput type="number" inputmode="numeric" min="1" max="168" formControlName="intervaloHoras" />
+              <mat-hint>Ex.: 8 (três vezes por dia)</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Horário da primeira dose</mat-label>
+              <input matInput type="time" formControlName="horarioInicio" />
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Até quando (opcional)</mat-label>
+            <input matInput type="date" formControlName="dataFim" [min]="hoje" />
+            <mat-hint>Vazio = uso contínuo</mat-hint>
+          </mat-form-field>
+
+          <button mat-flat-button type="submit" [disabled]="!formularioValido() || enviando()">Cadastrar receita</button>
+          <button mat-button type="button" (click)="mostrandoFormulario.set(false)">Cancelar</button>
+        </form>
+      } @else {
+        <button mat-stroked-button class="largo" (click)="mostrandoFormulario.set(true)">
+          <mat-icon>add</mat-icon>
+          Nova receita
+        </button>
+      }
+    }
+
+    @if (receitasEncerradas().length > 0) {
+      <details class="historico">
+        <summary>Receitas encerradas ({{ receitasEncerradas().length }})</summary>
+        <ul>
+          @for (p of receitasEncerradas(); track p.id) {
+            <li>
+              <span>{{ receitaTexto(p) }}</span>
+              <span class="sub">Desde {{ dataBr(p.dataInicio) }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+
+  @if (r.ativo) {
+    <button mat-button class="largo perigo" (click)="desativar()">
+      <mat-icon>block</mat-icon>
+      Parou de tomar este remédio
+    </button>
+  }
+}

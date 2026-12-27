@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { naoEmBranco } from '../core/validadores';
 
 /** Pergunta o motivo de pular a dose. Fecha devolvendo o motivo (ou nada, se cancelar). */
 @Component({
@@ -27,7 +28,7 @@ import { MatInputModule } from '@angular/material/input';
 export class PularDialogComponent {
   private readonly ref = inject(MatDialogRef<PularDialogComponent, string>);
 
-  readonly motivo = inject(NonNullableFormBuilder).control('', [Validators.required, Validators.maxLength(255)]);
+  readonly motivo = inject(NonNullableFormBuilder).control('', [Validators.required, Validators.maxLength(255), naoEmBranco]);
 
   confirmar(): void {
     this.ref.close(this.motivo.value.trim());
