@@ -78,6 +78,9 @@ app:
     cron-estoque: "0 7 9 * * *" # aviso de estoque baixo todo dia às 09:07 (Brasília)
   termos:
     versao: "2026-11"           # versão dos termos aceita no cadastro (gravada no consentimento)
+  front:
+    # Endereço do site (usado no link do e-mail "Esqueci minha senha"). Em produção: a URL do site no Render.
+    url: ${FRONT_URL:http://localhost:4200}
   cors:
     # Endereço(s) do front, separados por vírgula. Em produção: a URL do site no Render.
     origens: ${CORS_ORIGENS:http://localhost:4200}

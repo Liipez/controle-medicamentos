@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService auth;
+    private final RecuperacaoSenhaService recuperacao;
 
-    public AuthController(AuthService auth) {
+    public AuthController(AuthService auth, RecuperacaoSenhaService recuperacao) {
         this.auth = auth;
+        this.recuperacao = recuperacao;
     }
 
     @PostMapping("/cadastro")
@@ -34,5 +36,19 @@ public class AuthController {
     @Operation(summary = "Entra com e-mail e senha e devolve o token de acesso")
     public TokenResponse login(@Valid @RequestBody LoginRequest req) {
         return auth.autenticar(req);
+    }
+
+    @PostMapping("/esqueci-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Manda por e-mail um link para criar uma senha nova (responde igual com ou sem conta)")
+    public void esqueciSenha(@Valid @RequestBody EsqueciSenhaRequest req) {
+        recuperacao.pedir(req.email());
+    }
+
+    @PostMapping("/redefinir-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Cria a senha nova com o token do link (vale 1 hora, uma vez só)")
+    public void redefinirSenha(@Valid @RequestBody RedefinirSenhaRequest req) {
+        recuperacao.redefinir(req.token(), req.novaSenha());
     }
 }
