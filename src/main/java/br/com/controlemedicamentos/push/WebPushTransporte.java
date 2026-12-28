@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.ProxySelector;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -24,7 +25,11 @@ public class WebPushTransporte implements TransportePush {
 
     private final Vapid vapid;
     private final Clock relogio;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    // Respeita o proxy da JVM, se houver (https.proxyHost); sem ele, vai direto.
+    private final HttpClient http = HttpClient.newBuilder()
+            .proxy(ProxySelector.getDefault())
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     public WebPushTransporte(Vapid vapid, Clock relogio) {
         this.vapid = vapid;

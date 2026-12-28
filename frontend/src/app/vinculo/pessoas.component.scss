@@ -4,9 +4,16 @@
 
 .titulo {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+
+  // E-mail comprido (convite sem conta) quebra a linha em vez de empurrar o papel para fora
+  strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 .papel {
@@ -16,6 +23,7 @@
   color: var(--mat-sys-on-secondary-container);
   font-size: 14px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sub {
