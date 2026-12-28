@@ -75,7 +75,7 @@ const ABAS = ['hoje', 'remedios', 'painel', 'pessoas'];
       </mat-tab>
       <mat-tab label="Pessoas">
         <ng-template matTabContent>
-          <div class="aba"><app-pessoas [pacienteId]="id()" /></div>
+          <div class="aba"><app-pessoas [pacienteId]="id()" [temAcessoProprio]="paciente()?.temAcessoProprio ?? false" /></div>
         </ng-template>
       </mat-tab>
     </mat-tab-group>

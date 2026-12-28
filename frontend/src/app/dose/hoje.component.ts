@@ -9,6 +9,7 @@ import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { DoseCardComponent, DoseDoDia } from './dose-card.component';
 import { DoseService } from './dose.service';
+import { PacienteService } from '../paciente/paciente.service';
 import { RegistroDoseService } from './registro-dose.service';
 
 /** A tela principal: as doses do dia de todos os pacientes, com Tomei e Pulei. */
@@ -23,6 +24,10 @@ export class HojeComponent implements OnInit {
   private readonly doses = inject(DoseService);
   private readonly avisos = inject(AvisosService);
   private readonly registro = inject(RegistroDoseService);
+  private readonly pacientes = inject(PacienteService);
+
+  /** Eu tenho o meu próprio cadastro de remédios: mostra o atalho para o modo tela grande. */
+  readonly tenhoProprioCadastro = signal(false);
 
   /** null = hoje (quem decide o "hoje" é a API, no fuso do paciente). */
   readonly dataEscolhida = signal<string | null>(null);
@@ -48,6 +53,10 @@ export class HojeComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
+    this.pacientes.listar().subscribe({
+      next: (lista) => this.tenhoProprioCadastro.set(lista.some((p) => p.souEu)),
+      error: () => this.tenhoProprioCadastro.set(false),
+    });
     this.doses.convitesPendentes().subscribe({
       next: (c) => this.convites.set(c),
       error: () => this.convites.set([]),

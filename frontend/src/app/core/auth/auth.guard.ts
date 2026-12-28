@@ -6,6 +6,6 @@ import { TokenStore } from './token.store';
 export const logadoGuard: CanActivateFn = () =>
   inject(TokenStore).logado() || inject(Router).parseUrl('/entrar');
 
-/** Telas de Entrar e Criar conta: quem já entrou vai direto para "Hoje". */
+/** Telas de Entrar e Criar conta: quem já entrou vai para o início. */
 export const visitanteGuard: CanActivateFn = () =>
-  !inject(TokenStore).logado() || inject(Router).parseUrl('/hoje');
+  !inject(TokenStore).logado() || inject(Router).parseUrl('/');

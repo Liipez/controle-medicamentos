@@ -1,5 +1,6 @@
 package br.com.controlemedicamentos.paciente;
 
+import br.com.controlemedicamentos.compartilhado.ConflitoException;
 import br.com.controlemedicamentos.usuario.Usuario;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -29,11 +30,17 @@ public class PacienteService {
 
     @Transactional
     public PacienteResponse criar(UUID usuarioId, PacienteRequest req) {
+        Usuario usuario = usuarios.getReferenceById(usuarioId);
         Paciente paciente = new Paciente(req.nome(), req.dataNascimento());
         paciente.alterarObservacoes(req.observacoes());
+        if (req.ehParaMim()) {
+            if (pacientes.existsByUsuarioId(usuarioId)) {
+                throw new ConflitoException("Você já tem o seu próprio cadastro de remédios");
+            }
+            paciente.ligarConta(usuario);
+        }
         pacientes.save(paciente);
 
-        Usuario usuario = usuarios.getReferenceById(usuarioId);
         VinculoCuidado meu = vinculos.save(VinculoCuidado.responsavel(usuario, paciente, relogio.instant()));
 
         return PacienteResponse.de(paciente, meu);

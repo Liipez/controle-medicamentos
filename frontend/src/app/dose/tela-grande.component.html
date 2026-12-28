@@ -1,0 +1,72 @@
+<main class="tela">
+  @if (pacienteId() === null) {
+    <section class="mensagem">
+      <p class="grande">Esta tela é para quem toma os próprios remédios.</p>
+      <a mat-flat-button routerLink="/hoje">Ir para o Hoje</a>
+    </section>
+  } @else if (agenda(); as agenda) {
+    @if (acabouDeTomar(); as feita) {
+      <section class="feito" aria-live="polite">
+        <mat-icon class="check" aria-hidden="true">check_circle</mat-icon>
+        <p class="grande">Tomada às {{ horaDe(feita.tomadaEm ?? feita.horario) }}</p>
+        <p class="remedio-feito">{{ feita.medicamento }}</p>
+        <button mat-stroked-button class="desfazer" [disabled]="ocupada(feita.id)" (click)="desfazer(feita)">
+          Desfazer
+        </button>
+      </section>
+      @if (proxima(); as d) {
+        <p class="seguinte">Próxima: {{ d.medicamento }} às {{ horaDe(d.horario) }}</p>
+      } @else {
+        <p class="seguinte">Tudo certo por hoje</p>
+        @if (amanha(); as a) {
+          <p class="amanha">Amanhã: {{ a.medicamento }} às {{ horaDe(a.horario) }}</p>
+        }
+      }
+    } @else if (proxima(); as d) {
+      <article class="proxima" [class.atrasada]="d.atrasada">
+        <div class="tarja" aria-hidden="true"></div>
+        <p class="hora">{{ horaDe(d.horario) }}</p>
+        @if (d.atrasada) {
+          <p class="aviso-atraso">Já passou da hora</p>
+        }
+        <h1 class="remedio">{{ d.medicamento }}</h1>
+        @if (d.concentracao) {
+          <p class="concentracao">{{ d.concentracao }}</p>
+        }
+        <p class="quanto">{{ quanto(d) }}</p>
+        @if (d.instrucoes) {
+          <p class="instrucoes">{{ d.instrucoes }}</p>
+        }
+      </article>
+      <button mat-flat-button class="tomei" [disabled]="ocupada(d.id)" (click)="tomar(d)">Tomei</button>
+      <button mat-button class="pulei" [disabled]="ocupada(d.id)" (click)="pular(d)">Pulei esta dose</button>
+    } @else {
+      <section class="mensagem">
+        <mat-icon class="check" aria-hidden="true">check_circle</mat-icon>
+        <p class="grande">Tudo certo por hoje</p>
+        @if (amanha(); as a) {
+          <p class="amanha">Amanhã: {{ a.medicamento }} às {{ horaDe(a.horario) }}</p>
+        }
+      </section>
+    }
+  }
+
+  @if (pacienteId() && perguntarAvisos()) {
+    <section class="pergunta-avisos">
+      <p class="pergunta">Receber aviso na hora do remédio?</p>
+      <p class="sub">O celular toca mesmo com o app fechado.</p>
+      <div class="botoes">
+        <button mat-flat-button (click)="aceitarAvisos()">Sim</button>
+        <button mat-button (click)="recusarAvisos()">Agora não</button>
+      </div>
+    </section>
+  }
+
+  <nav class="rodape" aria-label="Mais opções">
+    @if (pacienteId()) {
+      <a mat-button routerLink="/hoje">Ver o dia todo</a>
+    }
+    <a mat-button routerLink="/conta">Minha conta</a>
+    <button mat-button (click)="sair()">Sair</button>
+  </nav>
+</main>

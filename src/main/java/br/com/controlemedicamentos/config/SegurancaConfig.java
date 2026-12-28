@@ -41,6 +41,7 @@ public class SegurancaConfig {
 
     private static final String[] ROTAS_PUBLICAS = {
             "/api/auth/**",
+            "/api/push/chave-publica",
             "/actuator/health/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",

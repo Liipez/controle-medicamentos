@@ -8,6 +8,8 @@ verdade** por uma família, então a ordem é: primeiro o que evita esquecer a d
 1. **Modo tela grande:** só a próxima dose, com a foto do remédio e um botão "Tomei" enorme.
    Pensado para o próprio idoso usar sozinho, sem menus.
 2. **App instalável no celular (PWA)** com **notificação na hora da dose**, além do e-mail.
+   - Depois: **ligar o celular do idoso com um código** de 6 dígitos (sem e-mail e senha),
+     gerado pela família. Escolhido para depois da Etapa 2 (opção C).
 3. **Foto da caixa ou do comprimido** em cada remédio, para reconhecer pela imagem.
 
 ## Para a família (quem cuida)
@@ -34,7 +36,7 @@ verdade** por uma família, então a ordem é: primeiro o que evita esquecer a d
 
 ## Ordem combinada
 
-1. Fechar as lacunas do que já existe (em andamento).
+1. Fechar as lacunas do que já existe (feito, PR #8).
 2. App instalável com notificação no celular e modo tela grande (ideias 1 e 2).
 3. Linha do tempo, calendário do mês e lista de compras (ideias 4, 5 e 6), e depois a
    demonstração (ideia 10).

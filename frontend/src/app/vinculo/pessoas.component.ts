@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -43,12 +43,22 @@ export class PessoasComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly pacienteId = input.required<string>();
+  /** O paciente já é uma conta (é para mim, ou o próprio paciente já aceitou). */
+  readonly temAcessoProprio = input(false);
 
   readonly pessoas = signal<Convite[] | null>(null);
   readonly meuId = signal<string | null>(null);
   /** O meu vínculo com este paciente. */
   readonly eu = computed(() => this.pessoas()?.find((p) => p.usuarioId === this.meuId()) ?? null);
   readonly souResponsavel = computed(() => this.eu()?.papel === 'RESPONSAVEL');
+  /** Só um "próprio paciente" por paciente: some se já tem acesso ou se já foi convidado. */
+  readonly podeDarAcessoProprio = computed(
+    () =>
+      this.souResponsavel() &&
+      !this.temAcessoProprio() &&
+      !(this.pessoas() ?? []).some((p) => p.papel === 'PROPRIO_PACIENTE'),
+  );
+  readonly mostrandoAcessoProprio = signal(false);
 
   readonly PAPEIS = PAPEIS;
   readonly mostrandoFormulario = signal(false);
@@ -60,6 +70,10 @@ export class PessoasComponent implements OnInit {
     podeEditar: [false],
     podeRegistrarDose: [true],
     recebeAlertas: [true],
+  });
+
+  readonly formProprio = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
   });
 
   ngOnInit(): void {
@@ -77,8 +91,12 @@ export class PessoasComponent implements OnInit {
   /** Mensagem pronta para quem ainda não tem conta: o endereço do app e o e-mail que deve usar. */
   linkWhatsApp(p: Convite): string {
     const mensagem =
-      `Oi! Estou usando o Controle de Medicamentos para cuidar da ${p.paciente}. ` +
-      `Crie sua conta com o e-mail ${p.email} para me ajudar: ${window.location.origin}`;
+      p.papel === 'PROPRIO_PACIENTE'
+        ? `Oi! Cadastrei os seus remédios no Controle de Medicamentos. ` +
+          `Crie sua conta com o e-mail ${p.email} para ver a hora de cada um e marcar quando tomar: ` +
+          window.location.origin
+        : `Oi! Estou usando o Controle de Medicamentos para cuidar da ${p.paciente}. ` +
+          `Crie sua conta com o e-mail ${p.email} para me ajudar: ${window.location.origin}`;
     return 'https://wa.me/?text=' + encodeURIComponent(mensagem);
   }
 
@@ -86,12 +104,32 @@ export class PessoasComponent implements OnInit {
     if (this.form.invalid || this.enviando()) {
       return;
     }
-    this.enviando.set(true);
     const dados = this.form.getRawValue();
-    this.vinculos.convidar(this.pacienteId(), { ...dados, email: dados.email.trim() }).subscribe({
+    this.enviarConvite(this.form, { ...dados, email: dados.email.trim() }, () => this.mostrandoFormulario.set(false));
+  }
+
+  /**
+   * O próprio paciente: marca Tomei/Pulei no celular dele, mas não muda remédios
+   * (para não apagar nada sem querer) e não recebe os alertas da família.
+   */
+  darAcessoProprio(): void {
+    if (this.formProprio.invalid || this.enviando()) {
+      return;
+    }
+    const email = this.formProprio.getRawValue().email.trim();
+    this.enviarConvite(
+      this.formProprio,
+      { email, papel: 'PROPRIO_PACIENTE', podeEditar: false, podeRegistrarDose: true, recebeAlertas: false },
+      () => this.mostrandoAcessoProprio.set(false),
+    );
+  }
+
+  private enviarConvite(form: FormGroup, dados: Parameters<VinculoService['convidar']>[1], depois: () => void): void {
+    this.enviando.set(true);
+    this.vinculos.convidar(this.pacienteId(), dados).subscribe({
       next: (convite) => {
-        this.form.reset();
-        this.mostrandoFormulario.set(false);
+        form.reset();
+        depois();
         this.enviando.set(false);
         this.avisos.sucesso(
           convite.semConta
@@ -102,8 +140,8 @@ export class PessoasComponent implements OnInit {
       },
       error: (erro) => {
         const problema = lerProblema(erro);
-        aplicarErrosNoFormulario(this.form, problema.campos);
-        this.form.markAllAsTouched();
+        aplicarErrosNoFormulario(form, problema.campos);
+        form.markAllAsTouched();
         this.avisos.erro(problema.mensagem);
         this.enviando.set(false);
       },

@@ -13,7 +13,7 @@ const ANA = vinculo({ id: 'v2', usuarioId: 'u2', nome: 'Ana', email: 'ana@exempl
 describe('PessoasComponent', () => {
   let http: HttpTestingController;
 
-  function abrir(meuId: string, pessoas: unknown[]) {
+  function abrir(meuId: string, pessoas: unknown[], temAcessoProprio = false) {
     TestBed.configureTestingModule({
       imports: [PessoasComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -21,6 +21,7 @@ describe('PessoasComponent', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(PessoasComponent);
     fixture.componentRef.setInput('pacienteId', 'p1');
+    fixture.componentRef.setInput('temAcessoProprio', temAcessoProprio);
     fixture.detectChanges();
     http.expectOne('/api/usuarios/me').flush({ id: meuId, nome: 'x', email: 'x', fusoHorario: 'America/Sao_Paulo' });
     http.expectOne('/api/pacientes/p1/vinculos').flush(pessoas);
@@ -117,5 +118,56 @@ describe('PessoasComponent', () => {
     http.expectOne('/api/pacientes/p1/vinculos').flush([vinculo(), NOVA]);
 
     expect(sucesso).toHaveBeenCalledWith('Convite guardado. Mande o link para a pessoa criar a conta com este e-mail.');
+  });
+
+  const DONA_MARIA = vinculo({
+    id: 'v3', usuarioId: 'u3', nome: 'Maria', email: 'maria@exemplo.com', papel: 'PROPRIO_PACIENTE', podeEditar: false,
+  });
+
+  it('o responsável pode dar acesso ao próprio paciente, com as permissões certas', () => {
+    const fixture = abrir('u1', [vinculo()]);
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('O próprio paciente usa o app?');
+
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Dar acesso ao próprio paciente')) as HTMLButtonElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.formProprio.setValue({ email: 'maria@exemplo.com' });
+    fixture.componentInstance.darAcessoProprio();
+
+    const req = http.expectOne('/api/pacientes/p1/convites');
+    expect(req.request.body).toEqual({
+      email: 'maria@exemplo.com', papel: 'PROPRIO_PACIENTE', podeEditar: false, podeRegistrarDose: true, recebeAlertas: false,
+    });
+    req.flush(DONA_MARIA);
+    http.expectOne('/api/pacientes/p1/vinculos').flush([vinculo(), DONA_MARIA]);
+  });
+
+  it('não oferece dar acesso se o próprio paciente já foi convidado', () => {
+    const fixture = abrir('u1', [vinculo(), DONA_MARIA]);
+
+    expect(fixture.nativeElement.textContent).not.toContain('O próprio paciente usa o app?');
+    expect(fixture.nativeElement.textContent).toContain('O próprio paciente');
+  });
+
+  it('não oferece dar acesso se o paciente já tem acesso próprio (é para mim)', () => {
+    const fixture = abrir('u1', [vinculo()], true);
+
+    expect(fixture.nativeElement.textContent).not.toContain('O próprio paciente usa o app?');
+  });
+
+  it('quem não é responsável não vê o dar acesso', () => {
+    const fixture = abrir('u2', [vinculo(), ANA]);
+
+    expect(fixture.nativeElement.textContent).not.toContain('O próprio paciente usa o app?');
+  });
+
+  it('a mensagem do WhatsApp para o próprio paciente fala dos remédios dele', () => {
+    const fixture = abrir('u1', [vinculo()]);
+    const link = decodeURIComponent(
+      fixture.componentInstance.linkWhatsApp({ ...DONA_MARIA, semConta: true, paciente: 'Maria' } as never),
+    );
+
+    expect(link).toContain('seus remédios');
+    expect(link).toContain('maria@exemplo.com');
   });
 });

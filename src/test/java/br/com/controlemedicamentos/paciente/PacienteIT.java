@@ -31,6 +31,10 @@ class PacienteIT {
             {"nome": "Maria da Silva", "dataNascimento": "1945-03-10", "observacoes": "Alergia a dipirona"}
             """;
 
+    static final String PARA_MIM = """
+            {"nome": "Felipe", "paraMim": true}
+            """;
+
     @Autowired MockMvc mvc;
 
     String tokenFelipe;
@@ -196,6 +200,42 @@ class PacienteIT {
         mvc.perform(get("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenAna))
                 .andExpect(jsonPath("$.meuPapel").value("FAMILIAR"))
                 .andExpect(jsonPath("$.podeEditar").value(false));
+    }
+
+    @Test
+    void criarParaMimMarcaSouEu() throws Exception {
+        criarPaciente(tokenFelipe, PARA_MIM)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.souEu").value(true))
+                .andExpect(jsonPath("$.temAcessoProprio").value(true))
+                .andExpect(jsonPath("$.meuPapel").value("RESPONSAVEL"))
+                .andExpect(jsonPath("$.podeEditar").value(true));
+    }
+
+    @Test
+    void criarSemParaMimNaoEhEu() throws Exception {
+        criarPaciente(tokenFelipe, MARIA)
+                .andExpect(jsonPath("$.souEu").value(false))
+                .andExpect(jsonPath("$.temAcessoProprio").value(false));
+    }
+
+    @Test
+    void segundoParaMimRetorna409() throws Exception {
+        criarPaciente(tokenFelipe, PARA_MIM).andExpect(status().isCreated());
+        criarPaciente(tokenFelipe, PARA_MIM)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Você já tem o seu próprio cadastro de remédios"));
+    }
+
+    @Test
+    void familiarVeSouEuFalso() throws Exception {
+        String id = idDe(criarPaciente(tokenFelipe, PARA_MIM));
+        String tokenAna = cadastrarUsuario("ana@exemplo.com");
+        convidarEAceitar(id, "ana@exemplo.com", tokenAna, false);
+
+        mvc.perform(get("/api/pacientes/{id}", id).header("Authorization", "Bearer " + tokenAna))
+                .andExpect(jsonPath("$.souEu").value(false))
+                .andExpect(jsonPath("$.temAcessoProprio").value(true));
     }
 
     // ---- ajudantes: fazem o que você fazia clicando no Swagger -------------------

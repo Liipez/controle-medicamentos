@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { AvisosCelularService } from './avisos-celular.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -22,6 +24,7 @@ describe('MinhaContaComponent', () => {
         { provide: ContaService, useValue: conta },
         { provide: AvisosService, useValue: avisos },
         { provide: MatDialog, useValue: dialogo },
+        { provide: AvisosCelularService, useValue: { situacao: signal('desligado'), ligar: vi.fn(), desligar: vi.fn() } },
       ],
     });
     const fixture = TestBed.createComponent(MinhaContaComponent);
@@ -116,5 +119,11 @@ describe('MinhaContaComponent', () => {
     dialogo.open.mockReturnValue({ afterClosed: () => of(undefined) });
     montar().componentInstance.excluirConta();
     expect(conta.excluir).not.toHaveBeenCalled();
+  });
+
+  it('tem o bloco Avisos neste celular', () => {
+    const fixture = montar();
+    expect(fixture.nativeElement.textContent).toContain('Avisos neste celular');
+    expect(fixture.nativeElement.querySelector('app-avisos-celular')).toBeTruthy();
   });
 });

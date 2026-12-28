@@ -16,6 +16,8 @@ function paciente(parcial: Partial<Paciente> = {}): Paciente {
     meuPapel: 'RESPONSAVEL',
     podeEditar: true,
     podeRegistrarDose: true,
+    souEu: false,
+    temAcessoProprio: false,
     ...parcial,
   };
 }

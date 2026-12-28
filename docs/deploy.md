@@ -53,11 +53,36 @@ alertas. Para uso de verdade, configure. Para mandar, use um serviço de SMTP
 | `EMAIL_REMETENTE` | `Controle de Medicamentos <avisos@seudominio.com>` |
 | `FRONT_URL` | `https://controle-medicamentos-front.onrender.com` (o endereço do site, para o link do e-mail) |
 
+## Aviso no celular (opcional)
+
+O app manda os mesmos avisos do e-mail também como notificação no celular de quem tocar em
+**Avisos neste celular** (em Minha conta) ou responder **Sim** no modo tela grande. Para ligar,
+gere um par de chaves VAPID uma vez (guarde a privada como senha):
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+E preencha no painel do Render, em **Environment**:
+
+| Variável | Exemplo |
+|---|---|
+| `PUSH_HABILITADO` | `true` |
+| `VAPID_CHAVE_PUBLICA` | a "Public Key" gerada |
+| `VAPID_CHAVE_PRIVADA` | a "Private Key" gerada (nunca no código) |
+| `VAPID_ASSUNTO` | `mailto:seu-email@exemplo.com` (o serviço de push usa para falar com você se houver problema) |
+
+Se trocar as chaves, todo mundo precisa ligar os avisos de novo no celular.
+
+No **iPhone**, a notificação só chega com o app instalado na tela inicial (no Safari:
+Compartilhar → Adicionar à Tela de Início) e iOS 16.4 ou mais novo. A própria tela explica isso.
+
 ## Limites do plano grátis (importante saber)
 
 - **O app "dorme"** depois de 15 minutos sem receber visitas, e demora cerca de 1 minuto para
-  acordar. **Dormindo, os jobs não rodam**: sem lembretes, sem alerta de dose perdida. Para um
-  portfólio isso é aceitável. Para uso real, é preciso um plano pago (ou outro provedor).
+  acordar. **Dormindo, os jobs não rodam**: sem lembretes (nem por e-mail, nem no celular), sem
+  alerta de dose perdida. Para um portfólio isso é aceitável. Para uso real, é preciso um plano
+  pago (ou outro provedor).
 - **O banco grátis expira** depois de um tempo (veja o prazo atual no site do Render). Para uma
   demonstração, basta recriar.
 - Memória pequena (512 MB). O `Dockerfile` já limita o Java a 75% disso.

@@ -11,6 +11,9 @@ import java.util.UUID;
 
 public interface PacienteRepository extends JpaRepository<Paciente, UUID> {
 
+    /** Se a conta já é o próprio paciente de algum paciente (no máximo um). */
+    boolean existsByUsuarioId(UUID usuarioId);
+
     /** Pacientes que o usuário pode ver: só via vínculo ATIVO. */
     @Query("""
             select v.paciente from VinculoCuidado v

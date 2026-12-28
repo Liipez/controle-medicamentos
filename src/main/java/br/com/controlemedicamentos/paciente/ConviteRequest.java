@@ -12,7 +12,7 @@ public record ConviteRequest(
         String email,
 
         @NotNull
-        @Schema(description = "CUIDADOR ou FAMILIAR", example = "FAMILIAR")
+        @Schema(description = "CUIDADOR, FAMILIAR ou PROPRIO_PACIENTE (a pessoa cuidada, com a conta dela)", example = "FAMILIAR")
         PapelVinculo papel,
 
         @Schema(description = "Pode cadastrar e alterar remédios, receitas e estoque", example = "false")

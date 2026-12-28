@@ -28,16 +28,20 @@ import java.util.UUID;
 @Service
 public class VinculoService {
 
-    private static final Set<PapelVinculo> PAPEIS_CONVIDAVEIS = Set.of(PapelVinculo.CUIDADOR, PapelVinculo.FAMILIAR);
+    private static final Set<PapelVinculo> PAPEIS_CONVIDAVEIS = Set.of(PapelVinculo.CUIDADOR, PapelVinculo.FAMILIAR,
+            PapelVinculo.PROPRIO_PACIENTE);
+    private static final Set<StatusVinculo> EM_ABERTO = Set.of(StatusVinculo.PENDENTE, StatusVinculo.ATIVO);
 
     private final VinculoCuidadoRepository vinculos;
     private final UsuarioRepository usuarios;
+    private final PacienteRepository pacientes;
     private final AcessoPacienteService acesso;
     private final Clock relogio;
 
     public VinculoService(VinculoCuidadoRepository vinculos, UsuarioRepository usuarios,
-                          AcessoPacienteService acesso, Clock relogio) {
+                          PacienteRepository pacientes, AcessoPacienteService acesso, Clock relogio) {
         this.vinculos = vinculos;
+        this.pacientes = pacientes;
         this.usuarios = usuarios;
         this.acesso = acesso;
         this.relogio = relogio;
@@ -47,7 +51,15 @@ public class VinculoService {
     public VinculoResponse convidar(UUID usuarioId, UUID pacienteId, ConviteRequest req) {
         VinculoCuidado meu = exigirResponsavel(usuarioId, pacienteId);
         if (!PAPEIS_CONVIDAVEIS.contains(req.papel())) {
-            throw new RegraNegocioException("Convide como CUIDADOR ou FAMILIAR");
+            throw new RegraNegocioException("Convide como CUIDADOR, FAMILIAR ou PROPRIO_PACIENTE");
+        }
+        if (req.papel() == PapelVinculo.PROPRIO_PACIENTE) {
+            if (meu.getPaciente().getUsuario() != null) {
+                throw new ConflitoException("Este paciente já tem acesso próprio");
+            }
+            if (vinculos.existsByPacienteIdAndPapelAndStatusIn(pacienteId, PapelVinculo.PROPRIO_PACIENTE, EM_ABERTO)) {
+                throw new ConflitoException("O próprio paciente já foi convidado");
+            }
         }
         String email = Usuario.normalizarEmail(req.email());
         Usuario convidado = usuarios.findByEmail(email).filter(Usuario::isAtivo).orElse(null);
@@ -110,6 +122,15 @@ public class VinculoService {
     @Transactional
     public VinculoResponse aceitar(UUID usuarioId, UUID vinculoId) {
         VinculoCuidado convite = meuConvitePendente(usuarioId, vinculoId);
+        if (convite.getPapel() == PapelVinculo.PROPRIO_PACIENTE) {
+            if (pacientes.existsByUsuarioId(usuarioId)) {
+                throw new ConflitoException("Você já tem o seu próprio cadastro de remédios");
+            }
+            if (convite.getPaciente().getUsuario() != null) {
+                throw new ConflitoException("Este paciente já tem acesso próprio");
+            }
+            convite.getPaciente().ligarConta(convite.getUsuario());
+        }
         convite.aceitar(relogio.instant());
         return VinculoResponse.de(convite);
     }
@@ -141,6 +162,10 @@ public class VinculoService {
         boolean souEu = alvo.eDe(usuarioId);
         if (!souEu) {
             exigirResponsavel(usuarioId, alvo.getPaciente().getId());
+        }
+        if (alvo.getPapel() == PapelVinculo.PROPRIO_PACIENTE && alvo.getUsuario() != null
+                && alvo.getPaciente().eDaConta(alvo.getUsuario().getId())) {
+            alvo.getPaciente().desligarConta();
         }
         alvo.revogar(relogio.instant());
     }

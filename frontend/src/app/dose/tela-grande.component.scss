@@ -1,0 +1,190 @@
+// Tudo pensado para ler de longe e acertar o toque sem óculos.
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--papel);
+}
+
+.tela {
+  box-sizing: border-box;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// A frente da caixa de remédio: a tarja em cima, o nome grande, a dosagem embaixo.
+.proxima {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  padding: 28px 20px 20px;
+  text-align: center;
+
+  .tarja {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 12px;
+    background: var(--amarelo-generico);
+  }
+
+  &.atrasada .tarja {
+    background: var(--vermelho-tarja);
+  }
+}
+
+.hora {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.aviso-atraso {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--vermelho-tarja);
+}
+
+.remedio {
+  margin: 16px 0 0;
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--azul-bula);
+  overflow-wrap: anywhere;
+}
+
+.concentracao {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.quanto {
+  margin: 12px 0 0;
+  font-size: 1.5rem;
+}
+
+.instrucoes {
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tomei {
+  width: 100%;
+  min-height: 112px;
+  border-radius: 20px;
+  font-size: 2.5rem;
+  font-weight: 800;
+  --mat-button-filled-container-shape: 20px;
+}
+
+.pulei {
+  align-self: center;
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+
+.feito,
+.mensagem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px 8px 8px;
+}
+
+.check {
+  width: 72px;
+  height: 72px;
+  font-size: 72px;
+  color: var(--verde-tomado);
+}
+
+.grande {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.remedio-feito {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--azul-bula);
+  font-weight: 700;
+}
+
+.desfazer {
+  min-height: 56px;
+  min-width: 160px;
+  font-size: 1.2rem;
+}
+
+.seguinte,
+.amanha {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.amanha {
+  font-weight: 400;
+}
+
+.rodape {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 24px;
+
+  a,
+  button {
+    min-height: 48px;
+  }
+}
+
+.pergunta-avisos {
+  background: #fff3c2;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+
+  .pergunta {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .sub {
+    margin: 4px 0 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .botoes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+
+    button {
+      min-height: 56px;
+      min-width: 120px;
+      font-size: 1.2rem;
+    }
+  }
+}

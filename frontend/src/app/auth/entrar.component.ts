@@ -31,7 +31,7 @@ export class EntrarComponent {
     this.enviando.set(true);
     const { email, senha } = this.form.getRawValue();
     this.auth.entrar(email, senha).subscribe({
-      next: () => this.router.navigateByUrl('/hoje'),
+      next: () => this.router.navigateByUrl('/'),
       error: (e) => {
         this.erro.set(lerProblema(e).mensagem);
         this.enviando.set(false);

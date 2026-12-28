@@ -42,6 +42,9 @@ public interface VinculoCuidadoRepository extends JpaRepository<VinculoCuidado, 
             """)
     List<VinculoCuidado> findPendentesSemConta(@Param("email") String email);
 
+    boolean existsByPacienteIdAndPapelAndStatusIn(UUID pacienteId, PapelVinculo papel,
+                                                  java.util.Collection<StatusVinculo> status);
+
     boolean existsByPacienteIdAndEmailConvidadoAndStatus(UUID pacienteId, String email, StatusVinculo status);
 
     /** Convites recebidos, com o paciente já carregado. */

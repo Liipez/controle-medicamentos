@@ -15,6 +15,13 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
+@if (tenhoProprioCadastro()) {
+  <a mat-stroked-button routerLink="/tela-grande" class="atalho-tela-grande">
+    <mat-icon>zoom_in</mat-icon>
+    Modo tela grande
+  </a>
+}
+
 @if (convites().length > 0) {
   <a routerLink="/convites" class="faixa-convite">
     <mat-icon>mail</mat-icon>
@@ -27,7 +34,10 @@
     <mat-card appearance="outlined" class="vazio">
       <mat-card-content>
         <p>Você ainda não acompanha nenhum paciente.</p>
-        <a mat-flat-button routerLink="/pacientes">Cadastrar paciente</a>
+        <div class="comecar">
+          <a mat-flat-button routerLink="/pacientes" [queryParams]="{ para: 'mim' }">Cuidar dos meus remédios</a>
+          <a mat-stroked-button routerLink="/pacientes">Cuidar de outra pessoa</a>
+        </div>
       </mat-card-content>
     </mat-card>
   } @else if (lista().length === 0) {

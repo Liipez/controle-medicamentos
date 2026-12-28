@@ -34,6 +34,8 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Painel de adesão | ✅ |
 | Corrigir e desfazer (editar paciente, remédio e receita, desfazer dose, remédios parados) | ✅ |
 | Minha conta, Esqueci minha senha, convite para quem ainda não tem conta | ✅ |
+| O próprio paciente no celular dele ("é para mim" e convite), modo tela grande | ✅ |
+| App instalável (PWA) e aviso no celular (Web Push) | ✅ |
 
 ## Front-end (Angular)
 
@@ -60,16 +62,18 @@ Abra http://localhost:4200. O `ng serve` repassa as chamadas `/api` para a porta
 |---|---|
 | Entrar / Criar conta | Login e cadastro com os consentimentos da LGPD |
 | Esqueci minha senha / Senha nova | Link por e-mail que vale 1 hora e uma vez só |
-| Hoje | Doses do dia de todos os pacientes, Tomei / Pulei, **Tomei em outro horário**, **Desfazer**, navegação entre dias, aviso de convite |
-| Pacientes | Lista e cadastro de pacientes |
+| Início | Quem só é o próprio paciente abre direto no **modo tela grande**; os outros, no Hoje |
+| Modo tela grande | Só a próxima dose, em letra grande, com um **Tomei** enorme, Desfazer e "Próxima: ..."; pergunta uma vez se quer aviso no celular |
+| Hoje | Doses do dia de todos os pacientes, Tomei / Pulei, **Tomei em outro horário**, **Desfazer**, navegação entre dias, aviso de convite; sem paciente, **Cuidar dos meus remédios** ou **de outra pessoa** |
+| Pacientes | Lista e cadastro de pacientes, com **De quem são os remédios?** (de outra pessoa / meus) |
 | Paciente | **Editar** e **Excluir paciente** (só o responsável, digitando o nome) |
 | Paciente → Hoje | As doses do dia só deste paciente, com os mesmos botões |
 | Paciente → Remédios | Remédios com estoque, "dias restantes", selo **Acabando**, cadastro, **Comprei mais** e **remédios parados** (Voltar a tomar) |
 | Remédio | **Editar**, estoque com histórico, **Corrigir quantidade**, **quando avisar que está acabando**, receitas (horários certos ou de X em X horas, **Mais opções**: início e tolerância), **Editar receita**, encerrar receita, **Parou de tomar** |
 | Paciente → Painel | Adesão em % (7 ou 30 dias), gráfico dia a dia, adesão por remédio, o que está acabando e **PDF para o médico** |
-| Paciente → Pessoas | Quem cuida, convidar por e-mail (mesmo quem ainda não tem conta, com **Mandar no WhatsApp**), permissões (marcar dose, editar, receber alertas), remover / sair |
+| Paciente → Pessoas | Quem cuida, convidar por e-mail (mesmo quem ainda não tem conta, com **Mandar no WhatsApp**), **Dar acesso ao próprio paciente**, permissões (marcar dose, editar, receber alertas), remover / sair |
 | Convites | Convites recebidos, Aceitar / Recusar |
-| Minha conta | Mudar nome e e-mail, trocar a senha (desconecta os outros aparelhos), **Baixar meus dados**, **Excluir a conta** |
+| Minha conta | Mudar nome e e-mail, trocar a senha (desconecta os outros aparelhos), **Avisos neste celular**, **Baixar meus dados**, **Excluir a conta** |
 
 Testes do front: `npx ng test --watch=false` (Vitest).
 
@@ -105,6 +109,7 @@ O perfil `dev` traz chaves de desenvolvimento. Em produção, defina:
 | `PORT` | porta HTTP (padrão 8080) |
 | `EMAIL_HABILITADO`, `MAIL_*`, `EMAIL_REMETENTE` | envio de e-mail (opcional, veja [`docs/deploy.md`](docs/deploy.md)); sem ele não há "Esqueci minha senha" |
 | `FRONT_URL` | endereço do site, usado no link do e-mail "Esqueci minha senha" (padrão `http://localhost:4200`) |
+| `PUSH_HABILITADO`, `VAPID_CHAVE_PUBLICA`, `VAPID_CHAVE_PRIVADA`, `VAPID_ASSUNTO` | aviso no celular (opcional, veja [`docs/deploy.md`](docs/deploy.md)) |
 
 ## Testes
 
@@ -162,5 +167,10 @@ Detalhes e diagrama ER em [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).
 - **Um "porteiro" para os dados do paciente** (`AcessoPacienteService`): toda rota passa por ele.
   Sem vínculo, a resposta é 404 (o paciente "não existe" para você); com vínculo, mas sem a
   permissão, a resposta é 403.
+- **Aviso no celular sem biblioteca externa:** a cifra do Web Push (RFC 8291) e a assinatura
+  VAPID (RFC 8292) usam só o Java, conferidas byte a byte com o exemplo da própria RFC. É mais um
+  canal no mesmo outbox do e-mail. O servidor só aceita endereços dos serviços de push dos
+  navegadores (Google, Mozilla, Apple, Microsoft), para não poder ser usado para chamar endereços
+  internos.
 - **Datas no fuso do paciente:** o banco guarda tudo em UTC, mas lembretes, PDF e respostas
   mostram o horário de onde o idoso mora.

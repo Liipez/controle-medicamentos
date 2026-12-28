@@ -52,6 +52,15 @@ services:
         sync: false
       - key: EMAIL_REMETENTE
         sync: false
+      # Aviso no celular (Web Push): gere as chaves com "npx web-push generate-vapid-keys".
+      - key: PUSH_HABILITADO
+        value: "false"
+      - key: VAPID_CHAVE_PUBLICA
+        sync: false
+      - key: VAPID_CHAVE_PRIVADA
+        sync: false
+      - key: VAPID_ASSUNTO
+        sync: false
 
   # O front (Angular): site estático, sem servidor Java.
   - type: web

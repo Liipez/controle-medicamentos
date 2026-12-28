@@ -24,6 +24,17 @@
 <h2>Novo Paciente</h2>
 
 <form [formGroup]="form" (ngSubmit)="cadastrar()" class="formulario">
+  @if (podeSerParaMim()) {
+    <div class="de-quem">
+      <span id="de-quem-rotulo">De quem são os remédios?</span>
+      <mat-button-toggle-group aria-labelledby="de-quem-rotulo" [hideSingleSelectionIndicator]="true"
+          [value]="form.controls.paraMim.value" (change)="escolherParaMim($event.value)">
+        <mat-button-toggle type="button" [value]="false">De outra pessoa</mat-button-toggle>
+        <mat-button-toggle type="button" [value]="true">Meus</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  }
+
   <mat-form-field appearance="outline">
     <mat-label>Nome</mat-label>
     <input matInput formControlName="nome" />
