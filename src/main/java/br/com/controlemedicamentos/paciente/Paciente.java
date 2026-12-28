@@ -59,8 +59,19 @@ public class Paciente extends EntidadeAuditavel {
         this.dataNascimento = dataNascimento;
     }
 
-    public void vincularConta(Usuario usuario) {
-        this.usuario = usuario;
+    /** Liga o paciente à conta dele: ele mesmo passa a usar o app. */
+    public void ligarConta(Usuario usuario) {
+        this.usuario = Objects.requireNonNull(usuario);
+    }
+
+    /** O próprio paciente deixou de usar o app (saiu ou foi tirado). */
+    public void desligarConta() {
+        this.usuario = null;
+    }
+
+    /** Se o paciente é a conta deste usuário (sem carregar a conta). */
+    public boolean eDaConta(UUID usuarioId) {
+        return usuario != null && usuario.getId().equals(usuarioId);
     }
 
     public void alterarDados(String nome, LocalDate dataNascimento, String observacoes) {

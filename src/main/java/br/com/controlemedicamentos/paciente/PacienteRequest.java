@@ -18,6 +18,12 @@ public record PacienteRequest(
 
         @Size(max = 1000)
         @Schema(example = "Hipertensa. Alergia a dipirona.")
-        String observacoes
+        String observacoes,
+
+        @Schema(description = "Os remédios são de quem está cadastrando (só vale ao criar)", example = "false")
+        Boolean paraMim
 ) {
+    public boolean ehParaMim() {
+        return Boolean.TRUE.equals(paraMim);
+    }
 }
