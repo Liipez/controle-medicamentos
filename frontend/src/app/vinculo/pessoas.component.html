@@ -49,6 +49,38 @@
     </mat-card>
   }
 
+  @if (podeDarAcessoProprio()) {
+    <mat-card appearance="outlined" class="acesso-proprio">
+      <mat-card-content>
+        <strong>O próprio paciente usa o app?</strong>
+        <p class="sub">No celular dele, ele vê a hora de cada remédio, marca Tomei e recebe o aviso.
+          Ele não consegue mudar os remédios.</p>
+        @if (mostrandoAcessoProprio()) {
+          <form [formGroup]="formProprio" (ngSubmit)="darAcessoProprio()" class="formulario">
+            <mat-form-field appearance="outline">
+              <mat-label>E-mail do paciente</mat-label>
+              <input matInput type="email" formControlName="email" autocomplete="off" />
+              @if (formProprio.controls.email.errors?.['servidor']; as msg) {
+                <mat-error>{{ msg }}</mat-error>
+              } @else if (formProprio.controls.email.hasError('email')) {
+                <mat-error>E-mail inválido</mat-error>
+              } @else {
+                <mat-hint>Pode ser um e-mail que ainda não tem conta</mat-hint>
+              }
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="formProprio.invalid || enviando()">Enviar convite</button>
+            <button mat-button type="button" (click)="mostrandoAcessoProprio.set(false)">Cancelar</button>
+          </form>
+        } @else {
+          <button mat-stroked-button class="largo" (click)="mostrandoAcessoProprio.set(true)">
+            <mat-icon>smartphone</mat-icon>
+            Dar acesso ao próprio paciente
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
   @if (souResponsavel()) {
     @if (mostrandoFormulario()) {
       <h3>Convidar alguém</h3>
