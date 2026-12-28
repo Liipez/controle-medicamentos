@@ -99,6 +99,24 @@ public class MedicamentoService {
         return resposta(medicamentos.findById(medicamentoId).orElseThrow());
     }
 
+    @Transactional
+    public MedicamentoResponse editar(UUID usuarioId, UUID medicamentoId, MedicamentoEdicaoRequest req) {
+        Medicamento med = acesso.exigirEdicao(usuarioId, medicamentoId);
+        med.editar(req.nome(), req.unidade(), req.principioAtivo(), req.concentracao(),
+                req.formaFarmaceutica(), req.instrucoes());
+        return resposta(med);
+    }
+
+    @Transactional
+    public MedicamentoResponse reativar(UUID usuarioId, UUID medicamentoId) {
+        Medicamento med = acesso.exigirEdicao(usuarioId, medicamentoId);
+        if (med.isAtivo()) {
+            throw new RegraNegocioException("Este medicamento já está em uso");
+        }
+        med.reativar();
+        return resposta(med);
+    }
+
     MedicamentoResponse resposta(Medicamento med) {
         Estoque estoque = estoques.findById(med.getId()).orElse(null);
         Long dias = med.isAtivo() ? consultaEstoque.diasRestantes(med).orElse(null) : null;

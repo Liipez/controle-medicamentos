@@ -228,6 +228,80 @@ class MedicamentoIT {
 
     // ---- ajudantes -----------------------------------------------------------------
 
+    // ---- editar e voltar a tomar ----------------------------------------------------
+
+    static final String LOSARTANA_EDITADA = """
+            {"nome": "Losartana potássica", "unidade": "CAPSULA", "concentracao": "100mg",
+             "instrucoes": "Depois do café", "principioAtivo": "losartana", "formaFarmaceutica": "cápsula"}
+            """;
+
+    @Test
+    void editarMedicamentoMudaOsDetalhes() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+
+        chamar(put("/api/medicamentos/{id}", id).content(LOSARTANA_EDITADA), tokenFelipe)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Losartana potássica"))
+                .andExpect(jsonPath("$.unidade").value("CAPSULA"))
+                .andExpect(jsonPath("$.concentracao").value("100mg"))
+                .andExpect(jsonPath("$.instrucoes").value("Depois do café"));
+    }
+
+    @Test
+    void editarUnidadeNaoMexeNaQuantidadeDoEstoque() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+
+        chamar(put("/api/medicamentos/{id}", id).content(LOSARTANA_EDITADA), tokenFelipe)
+                .andExpect(jsonPath("$.estoque").value(30));
+    }
+
+    @Test
+    void editarComNomeVazioRetorna400() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+        chamar(put("/api/medicamentos/{id}", id).content("{\"nome\": \" \", \"unidade\": \"COMPRIMIDO\"}"),
+                tokenFelipe).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void editarSemPermissaoRetorna403() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+        chamar(put("/api/medicamentos/{id}", id).content(LOSARTANA_EDITADA), tokenAna)
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reativarMedicamentoParadoVoltaParaALista() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+        chamar(post("/api/medicamentos/{id}/posologias", id)
+                .content("{\"tipo\": \"HORARIOS_FIXOS\", \"quantidadePorDose\": 1, \"horarios\": [\"08:00\"]}"),
+                tokenFelipe).andExpect(status().isCreated());
+        chamar(post("/api/medicamentos/{id}/desativar", id), tokenFelipe).andExpect(status().isOk());
+
+        chamar(post("/api/medicamentos/{id}/reativar", id), tokenFelipe)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ativo").value(true));
+
+        chamar(get("/api/pacientes/{id}/medicamentos", maria.getId()), tokenFelipe)
+                .andExpect(jsonPath("$", hasSize(1)));
+        chamar(get("/api/medicamentos/{id}/posologias", id), tokenFelipe)
+                .andExpect(jsonPath("$[0].ativa").value(false));
+    }
+
+    @Test
+    void reativarMedicamentoAtivoRetorna422() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+        chamar(post("/api/medicamentos/{id}/reativar", id), tokenFelipe)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Este medicamento já está em uso"));
+    }
+
+    @Test
+    void reativarSemPermissaoRetorna403() throws Exception {
+        String id = idDe(criar(tokenFelipe, LOSARTANA));
+        chamar(post("/api/medicamentos/{id}/desativar", id), tokenFelipe);
+        chamar(post("/api/medicamentos/{id}/reativar", id), tokenAna).andExpect(status().isForbidden());
+    }
+
     private ResultActions criar(String token, String json) throws Exception {
         return chamar(post("/api/pacientes/{id}/medicamentos", maria.getId()).content(json), token);
     }

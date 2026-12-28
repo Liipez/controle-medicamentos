@@ -108,6 +108,16 @@ public class Dose extends EntidadeAuditavel {
         registrar(por, agora, motivo);
     }
 
+    /** Desfaz o Tomei / Pulei marcado sem querer. Passado o prazo, volta como perdida. */
+    public void desfazer(Instant agora) {
+        exigirStatus(StatusDose.TOMADA, StatusDose.PULADA);
+        this.status = expirou(agora) ? StatusDose.PERDIDA : StatusDose.PENDENTE;
+        this.tomadaEm = null;
+        this.registradaPor = null;
+        this.registradaEm = null;
+        this.observacao = null;
+    }
+
     /** Chamado pelo job. Retorna false se ainda está dentro da tolerância. */
     public boolean marcarPerdidaSeExpirou(Instant agora) {
         if (status != StatusDose.PENDENTE || !expirou(agora)) {

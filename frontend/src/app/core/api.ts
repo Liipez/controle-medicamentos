@@ -67,8 +67,9 @@ export interface Convite {
   id: string;
   pacienteId: string;
   paciente: string;
-  usuarioId: string;
-  nome: string;
+  /** null enquanto o convidado ainda não tem conta (semConta). */
+  usuarioId: string | null;
+  nome: string | null;
   email: string;
   papel: PapelVinculo;
   status: StatusVinculo;
@@ -78,6 +79,8 @@ export interface Convite {
   convidadoPor: string | null;
   criadoEm: string;
   aceitoEm: string | null;
+  /** Convite guardado pelo e-mail: a pessoa ainda não criou a conta. */
+  semConta: boolean;
 }
 
 /**
@@ -95,6 +98,10 @@ export interface Paciente {
   nome: string;
   dataNascimento: string | null;
   observacoes: string | null;
+  /** O meu papel com este paciente: decide o que a tela mostra. */
+  meuPapel: PapelVinculo;
+  podeEditar: boolean;
+  podeRegistrarDose: boolean;
 }
 
 /** O que mandamos para cadastrar (PacienteRequest.java). */
@@ -131,6 +138,16 @@ export interface MedicamentoRequest {
   concentracao: string | null;
   instrucoes: string | null;
   estoqueInicial: number | null;
+}
+
+/** O que mandamos para corrigir um remédio (MedicamentoEdicaoRequest.java). */
+export interface MedicamentoEdicao {
+  nome: string;
+  unidade: UnidadeMedida;
+  principioAtivo: string | null;
+  concentracao: string | null;
+  formaFarmaceutica: string | null;
+  instrucoes: string | null;
 }
 
 export type TipoMovimentacao = 'ENTRADA' | 'BAIXA_DOSE' | 'ESTORNO_DOSE' | 'AJUSTE';

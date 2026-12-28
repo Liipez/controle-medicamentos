@@ -2,7 +2,6 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Agenda, Convite, Dose } from '../core/api';
@@ -10,7 +9,7 @@ import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { DoseCardComponent, DoseDoDia } from './dose-card.component';
 import { DoseService } from './dose.service';
-import { PularDialogComponent } from './pular-dialog.component';
+import { RegistroDoseService } from './registro-dose.service';
 
 /** A tela principal: as doses do dia de todos os pacientes, com Tomei e Pulei. */
 @Component({
@@ -18,19 +17,18 @@ import { PularDialogComponent } from './pular-dialog.component';
   imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule, MatProgressBarModule, DoseCardComponent],
   templateUrl: './hoje.component.html',
   styleUrl: './hoje.component.scss',
+  providers: [RegistroDoseService],
 })
 export class HojeComponent implements OnInit {
   private readonly doses = inject(DoseService);
   private readonly avisos = inject(AvisosService);
-  private readonly dialogo = inject(MatDialog);
+  private readonly registro = inject(RegistroDoseService);
 
   /** null = hoje (quem decide o "hoje" é a API, no fuso do paciente). */
   readonly dataEscolhida = signal<string | null>(null);
   readonly agendas = signal<Agenda[] | null>(null);
   readonly convites = signal<Convite[]>([]);
   readonly carregando = signal(false);
-  /** Ids das doses com Tomei/Pulei em andamento (evita mandar duas vezes). */
-  private readonly ocupadas = signal<ReadonlySet<string>>(new Set());
   /** O "hoje" que a API respondeu (no fuso do paciente). */
   private readonly hojeDaApi = signal<string | null>(null);
   /** Número do último pedido de agenda: resposta de pedido antigo é ignorada. */
@@ -69,53 +67,23 @@ export class HojeComponent implements OnInit {
   }
 
   ocupada(id: string): boolean {
-    return this.ocupadas().has(id);
+    return this.registro.ocupada(id);
   }
 
   tomar(dose: DoseDoDia): void {
-    if (!this.comecar(dose.id)) {
-      return;
-    }
-    this.doses.tomar(dose.id).subscribe({
-      next: (r) => {
-        this.trocar(r.dose);
-        if (r.aviso) {
-          this.avisos.erro(r.aviso);
-        } else {
-          this.avisos.sucesso('Dose registrada');
-        }
-        this.terminar(dose.id);
-      },
-      error: (e) => {
-        this.avisos.erro(lerProblema(e).mensagem);
-        this.terminar(dose.id);
-      },
-    });
+    this.registro.tomar(dose, (nova) => this.trocar(nova));
+  }
+
+  outroHorario(dose: DoseDoDia): void {
+    this.registro.outroHorario(dose, (nova) => this.trocar(nova));
+  }
+
+  desfazer(dose: DoseDoDia): void {
+    this.registro.desfazer(dose, (nova) => this.trocar(nova));
   }
 
   pular(dose: DoseDoDia): void {
-    if (this.ocupada(dose.id)) {
-      return;
-    }
-    this.dialogo
-      .open<PularDialogComponent, unknown, string>(PularDialogComponent, { width: '400px', maxWidth: '92vw' })
-      .afterClosed()
-      .subscribe((motivo) => {
-        if (!motivo || !this.comecar(dose.id)) {
-          return;
-        }
-        this.doses.pular(dose.id, motivo).subscribe({
-          next: (r) => {
-            this.trocar(r.dose);
-            this.avisos.sucesso('Dose marcada como pulada');
-            this.terminar(dose.id);
-          },
-          error: (e) => {
-            this.avisos.erro(lerProblema(e).mensagem);
-            this.terminar(dose.id);
-          },
-        });
-      });
+    this.registro.pular(dose, (nova) => this.trocar(nova));
   }
 
   private carregar(): void {
@@ -141,23 +109,6 @@ export class HojeComponent implements OnInit {
         this.avisos.erro(lerProblema(e).mensagem);
         this.carregando.set(false);
       },
-    });
-  }
-
-  /** Marca a dose como ocupada. Devolve false se já estava (segundo toque). */
-  private comecar(id: string): boolean {
-    if (this.ocupadas().has(id)) {
-      return false;
-    }
-    this.ocupadas.update((s) => new Set(s).add(id));
-    return true;
-  }
-
-  private terminar(id: string): void {
-    this.ocupadas.update((s) => {
-      const novo = new Set(s);
-      novo.delete(id);
-      return novo;
     });
   }
 

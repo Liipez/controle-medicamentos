@@ -47,10 +47,42 @@ public class PosologiaService {
         if (!med.isAtivo()) {
             throw new RegraNegocioException("Este medicamento foi desativado");
         }
-
         ZoneId fuso = med.getPaciente().getFusoHorario();
         LocalDate inicio = req.dataInicio() != null ? req.dataInicio() : LocalDate.ofInstant(relogio.instant(), fuso);
+        return salvarEGerar(montar(med, req, inicio));
+    }
 
+    /**
+     * Muda a receita a partir de agora: encerra a antiga (as doses futuras não registradas somem)
+     * e cria a nova, numa transação só. O que já foi registrado não muda. A nova não começa
+     * antes de hoje.
+     */
+    @Transactional
+    public PosologiaResponse editar(UUID usuarioId, UUID posologiaId, PosologiaRequest req) {
+        Posologia antiga = posologias.findById(posologiaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Posologia não encontrada"));
+        Medicamento med = antiga.getMedicamento();
+        try {
+            acesso.exigirEdicao(usuarioId, med.getPaciente().getId());
+        } catch (RecursoNaoEncontradoException e) {
+            throw new RecursoNaoEncontradoException("Posologia não encontrada");
+        }
+        if (!antiga.isAtiva()) {
+            throw new RegraNegocioException("Esta receita já foi encerrada");
+        }
+        ZoneId fuso = med.getPaciente().getFusoHorario();
+        LocalDate hoje = LocalDate.ofInstant(relogio.instant(), fuso);
+        LocalDate inicio = req.dataInicio() != null && req.dataInicio().isAfter(hoje) ? req.dataInicio() : hoje;
+
+        // Monta (e valida) a nova antes de encerrar a antiga: dado errado não deixa o remédio sem receita.
+        Posologia nova = montar(med, req, inicio);
+        antiga.encerrar();
+        doses.excluirPendentesFuturas(antiga.getId(), relogio.instant());
+        return salvarEGerar(nova);
+    }
+
+    private Posologia montar(Medicamento med, PosologiaRequest req, LocalDate inicio) {
+        ZoneId fuso = med.getPaciente().getFusoHorario();
         Posologia nova = switch (req.tipo()) {
             case HORARIOS_FIXOS -> {
                 if (req.horarios() == null || req.horarios().isEmpty()) {
@@ -75,7 +107,10 @@ public class PosologiaService {
         if (req.toleranciaMinutos() != null) {
             nova.alterarTolerancia(req.toleranciaMinutos());
         }
+        return nova;
+    }
 
+    private PosologiaResponse salvarEGerar(Posologia nova) {
         Posologia salva = posologias.save(nova);
         gerador.gerarParaPosologia(salva.getId());
         return resposta(salva);

@@ -34,15 +34,15 @@ public class PacienteService {
         pacientes.save(paciente);
 
         Usuario usuario = usuarios.getReferenceById(usuarioId);
-        vinculos.save(VinculoCuidado.responsavel(usuario, paciente, relogio.instant()));
+        VinculoCuidado meu = vinculos.save(VinculoCuidado.responsavel(usuario, paciente, relogio.instant()));
 
-        return PacienteResponse.de(paciente);
+        return PacienteResponse.de(paciente, meu);
     }
 
     @Transactional(readOnly = true)
     public List<PacienteResponse> listar(UUID usuarioId) {
         return pacientes.findVisiveisPor(usuarioId).stream()
-                .map(PacienteResponse::de)
+                .map(p -> PacienteResponse.de(p, acesso.exigirAcesso(usuarioId, p.getId())))
                 .toList();
     }
 
@@ -52,6 +52,21 @@ public class PacienteService {
 
         Paciente paciente = vinculo.getPaciente();
 
-        return PacienteResponse.de(paciente);
+        return PacienteResponse.de(paciente, vinculo);
+    }
+
+    @Transactional
+    public PacienteResponse editar(UUID usuarioId, UUID pacienteId, PacienteRequest req) {
+        VinculoCuidado vinculo = acesso.exigirEdicao(usuarioId, pacienteId);
+        Paciente paciente = vinculo.getPaciente();
+        paciente.alterarDados(req.nome().trim(), req.dataNascimento(), req.observacoes());
+        return PacienteResponse.de(paciente, vinculo);
+    }
+
+    /** Apaga o paciente com tudo dele (remédios, receitas, doses, estoque, vínculos). Só o responsável. */
+    @Transactional
+    public void excluir(UUID usuarioId, UUID pacienteId) {
+        acesso.exigirResponsavel(usuarioId, pacienteId);
+        pacientes.excluirComTudo(List.of(pacienteId));
     }
 }

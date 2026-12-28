@@ -28,12 +28,21 @@ public interface VinculoCuidadoRepository extends JpaRepository<VinculoCuidado, 
     /** Quem cuida do paciente (ou foi convidado), com o usuário já carregado. */
     @Query("""
             select v from VinculoCuidado v
-              join fetch v.usuario
+              left join fetch v.usuario
             where v.paciente.id = :pacienteId and v.status in :status
             order by v.criadoEm
             """)
     List<VinculoCuidado> findDoPaciente(@Param("pacienteId") UUID pacienteId,
                                         @Param("status") Collection<StatusVinculo> status);
+
+    /** Convites guardados pelo e-mail, de quem ainda não tinha conta. */
+    @Query("""
+            select v from VinculoCuidado v
+            where v.usuario is null and v.emailConvidado = :email and v.status = 'PENDENTE'
+            """)
+    List<VinculoCuidado> findPendentesSemConta(@Param("email") String email);
+
+    boolean existsByPacienteIdAndEmailConvidadoAndStatus(UUID pacienteId, String email, StatusVinculo status);
 
     /** Convites recebidos, com o paciente já carregado. */
     @Query("""

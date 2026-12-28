@@ -12,6 +12,6 @@ export function vinculo(campos: object = {}) {
   return {
     id: 'v1', pacienteId: 'p1', paciente: 'Maria', usuarioId: 'u1', nome: 'Felipe', email: 'felipe@exemplo.com',
     papel: 'RESPONSAVEL', status: 'ATIVO', podeEditar: true, podeRegistrarDose: true, recebeAlertas: true,
-    convidadoPor: null, criadoEm: '2026-12-21T12:00:00Z', aceitoEm: null, ...campos,
+    convidadoPor: null, criadoEm: '2026-12-21T12:00:00Z', aceitoEm: null, semConta: false, ...campos,
   };
 }

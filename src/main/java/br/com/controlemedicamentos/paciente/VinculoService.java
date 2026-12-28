@@ -49,12 +49,18 @@ public class VinculoService {
         if (!PAPEIS_CONVIDAVEIS.contains(req.papel())) {
             throw new RegraNegocioException("Convide como CUIDADOR ou FAMILIAR");
         }
-        // Revela se o e-mail tem conta, mas só para quem já é responsável por um paciente.
-        // Sem isso o convite não teria para quem ir (a pessoa precisa entrar para aceitar).
-        Usuario convidado = usuarios.findByEmail(Usuario.normalizarEmail(req.email()))
-                .filter(Usuario::isAtivo)
-                .orElseThrow(() -> new RecursoNaoEncontradoException(
-                        "Não há conta com este e-mail. Peça para a pessoa se cadastrar no app e convide de novo."));
+        String email = Usuario.normalizarEmail(req.email());
+        Usuario convidado = usuarios.findByEmail(email).filter(Usuario::isAtivo).orElse(null);
+        if (convidado == null) {
+            // Ainda sem conta: o convite fica guardado pelo e-mail até a pessoa se cadastrar.
+            if (vinculos.existsByPacienteIdAndEmailConvidadoAndStatus(pacienteId, email, StatusVinculo.PENDENTE)) {
+                throw new ConflitoException("Esta pessoa já tem um convite esperando resposta");
+            }
+            VinculoCuidado convite = VinculoCuidado.conviteParaEmail(email, meu.getPaciente(), req.papel(),
+                    meu.getUsuario(), req.podeEditar());
+            convite.alterarPermissoes(req.podeEditar(), req.podeRegistrarDose(), req.recebeAlertas());
+            return VinculoResponse.de(vinculos.save(convite));
+        }
         if (convidado.getId().equals(usuarioId)) {
             throw new RegraNegocioException("Você já é o responsável por este paciente");
         }
@@ -75,6 +81,14 @@ public class VinculoService {
                 meu.getUsuario(), req.podeEditar());
         convite.alterarPermissoes(req.podeEditar(), req.podeRegistrarDose(), req.recebeAlertas());
         return VinculoResponse.de(vinculos.save(convite));
+    }
+
+    /** Conta nova: os convites guardados pelo e-mail dela passam a ser dela (aparecem em Convites). */
+    @Transactional
+    public void ligarConvitesPendentes(Usuario novaConta) {
+        for (VinculoCuidado convite : vinculos.findPendentesSemConta(novaConta.getEmail())) {
+            convite.ligarConta(novaConta);
+        }
     }
 
     /** Quem cuida do paciente e os convites ainda sem resposta. */
@@ -124,7 +138,7 @@ public class VinculoService {
             throw new RegraNegocioException("O responsável não pode sair: o paciente ficaria sem ninguém. "
                     + "Para apagar tudo, exclua a conta ou o paciente.");
         }
-        boolean souEu = alvo.getUsuario().getId().equals(usuarioId);
+        boolean souEu = alvo.eDe(usuarioId);
         if (!souEu) {
             exigirResponsavel(usuarioId, alvo.getPaciente().getId());
         }
@@ -143,7 +157,7 @@ public class VinculoService {
     private VinculoCuidado vinculoVisivel(UUID usuarioId, UUID vinculoId) {
         VinculoCuidado v = vinculos.findById(vinculoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Vínculo não encontrado"));
-        boolean souEu = v.getUsuario().getId().equals(usuarioId);
+        boolean souEu = v.eDe(usuarioId);
         if (!souEu) {
             try {
                 acesso.exigirAcesso(usuarioId, v.getPaciente().getId());
@@ -156,7 +170,7 @@ public class VinculoService {
 
     private VinculoCuidado meuConvitePendente(UUID usuarioId, UUID vinculoId) {
         return vinculos.findById(vinculoId)
-                .filter(v -> v.getUsuario().getId().equals(usuarioId))
+                .filter(v -> v.eDe(usuarioId))
                 .filter(v -> v.getStatus() == StatusVinculo.PENDENTE)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Convite não encontrado"));
     }

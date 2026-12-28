@@ -1,5 +1,6 @@
 package br.com.controlemedicamentos.auth;
 
+import br.com.controlemedicamentos.paciente.VinculoService;
 import br.com.controlemedicamentos.usuario.Consentimento;
 import br.com.controlemedicamentos.usuario.ConsentimentoRepository;
 import br.com.controlemedicamentos.usuario.TipoConsentimento;
@@ -24,6 +25,7 @@ public class AuthService {
     private final TokenService tokens;
     private final Clock relogio;
     private final String versaoTermos;
+    private final VinculoService convites;
 
     /**
      * Hash de uma senha qualquer, usado quando o e-mail não existe. Assim o login
@@ -34,7 +36,8 @@ public class AuthService {
 
     public AuthService(UsuarioRepository usuarios, ConsentimentoRepository consentimentos,
                        PasswordEncoder passwordEncoder, TokenService tokens, Clock relogio,
-                       @Value("${app.termos.versao}") String versaoTermos) {
+                       @Value("${app.termos.versao}") String versaoTermos, VinculoService convites) {
+        this.convites = convites;
         this.usuarios = usuarios;
         this.consentimentos = consentimentos;
         this.passwordEncoder = passwordEncoder;
@@ -63,6 +66,7 @@ public class AuthService {
         Instant agora = relogio.instant();
         consentimentos.save(new Consentimento(usuario, TipoConsentimento.TERMOS_DE_USO, versaoTermos, agora));
         consentimentos.save(new Consentimento(usuario, TipoConsentimento.TRATAMENTO_DADOS_SAUDE, versaoTermos, agora));
+        convites.ligarConvitesPendentes(usuario);
 
         return tokens.gerar(usuario);
     }

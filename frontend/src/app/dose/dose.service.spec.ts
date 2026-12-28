@@ -37,4 +37,20 @@ describe('DoseService', () => {
     service.convitesPendentes().subscribe();
     http.expectOne('/api/convites');
   });
+
+  it('agendaDoPaciente pede a agenda de um paciente só', () => {
+    service.agendaDoPaciente('p1').subscribe();
+    http.expectOne('/api/pacientes/p1/agenda');
+    service.agendaDoPaciente('p1', '2026-12-21').subscribe();
+    http.expectOne('/api/pacientes/p1/agenda?data=2026-12-21');
+  });
+
+  it('tomar com outro horário manda tomadaEm; desfazer usa a rota própria', () => {
+    service.tomar('d1', '2026-12-21T07:40:00-03:00').subscribe();
+    expect(http.expectOne('/api/doses/d1/tomar').request.body).toEqual({ tomadaEm: '2026-12-21T07:40:00-03:00' });
+
+    service.desfazer('d1').subscribe();
+    const req = http.expectOne('/api/doses/d1/desfazer');
+    expect(req.request.method).toBe('POST');
+  });
 });

@@ -146,9 +146,25 @@ class PersistenciaIT {
 
         assertThat(estoques.findById(losartana.getId()).orElseThrow().getQuantidade()).isEqualByComparingTo("29");
 
-        // Duplo clique em "tomei": o índice único parcial barra a segunda baixa.
+        // Duplo clique em "tomei": a dose já tomada não aceita ser tomada de novo
+        // (e o @Version da dose barra dois cliques ao mesmo tempo).
+        assertThatThrownBy(() -> dose.marcarTomada(cuidador, Instant.parse("2026-11-11T11:05:00Z"),
+                Instant.parse("2026-11-11T11:07:00Z"))).hasMessageContaining("não pode ser alterada");
+    }
+
+    @Test
+    void doseDesfeitaPodeDarBaixaDeNovo() {
+        Estoque estoque = estoques.save(new Estoque(losartana));
+        movimentacoes.save(MovimentacaoEstoque.entrada(estoque, new BigDecimal("30"), cuidador, "caixa nova"));
+        Dose dose = doses.save(new Dose(posologia, Instant.parse("2026-11-11T11:00:00Z")));
+
         movimentacoes.save(MovimentacaoEstoque.baixaDose(estoque, dose, cuidador));
-        assertThatThrownBy(() -> em.flush()).hasMessageContaining("uk_mov_baixa_por_dose");
+        movimentacoes.save(MovimentacaoEstoque.estornoDose(estoque, dose, cuidador));
+        movimentacoes.save(MovimentacaoEstoque.baixaDose(estoque, dose, cuidador));
+        em.flush();
+
+        assertThat(estoques.findById(losartana.getId()).orElseThrow().getQuantidade()).isEqualByComparingTo("29");
+        assertThat(movimentacoes.temBaixaAtiva(dose.getId())).isTrue();
     }
 
     @Test

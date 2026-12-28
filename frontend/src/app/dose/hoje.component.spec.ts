@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { of, Subject, throwError } from 'rxjs';
 import { Agenda, Convite, Dose, RegistroDose } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { DoseService } from './dose.service';
@@ -37,7 +39,7 @@ function agenda(paciente: string, doses: Dose[]): Agenda {
 }
 
 describe('HojeComponent', () => {
-  const doses = { agenda: vi.fn(), tomar: vi.fn(), pular: vi.fn(), convitesPendentes: vi.fn() };
+  const doses = { agenda: vi.fn(), tomar: vi.fn(), pular: vi.fn(), desfazer: vi.fn(), convitesPendentes: vi.fn() };
   const avisos = { sucesso: vi.fn(), erro: vi.fn() };
 
   function montar(agendas: Agenda[], convites: Convite[] = []) {
@@ -164,5 +166,66 @@ describe('HojeComponent', () => {
 
     expect(fixture.componentInstance.ehHoje()).toBe(true);
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Hoje');
+  });
+
+  // ---- desfazer e outro horário ----
+
+  it('dose tomada ou pulada mostra Desfazer; a pendente não', () => {
+    const fixture = montar([agenda('Maria', [
+      dose({ id: 't', status: 'TOMADA', tomadaEm: '2026-12-21T08:05:00-03:00' }),
+      dose({ id: 'p', status: 'PULADA', observacao: 'Enjoo', horario: '2026-12-21T12:00:00-03:00' }),
+      dose({ id: 'a', horario: '2026-12-21T20:00:00-03:00' }),
+    ])]);
+    const [tomada, pulada, aTomar] = cards(fixture.nativeElement);
+    expect(botao(tomada, 'Desfazer')).toBeTruthy();
+    expect(botao(pulada, 'Desfazer')).toBeTruthy();
+    expect(botao(aTomar, 'Desfazer')).toBeUndefined();
+  });
+
+  it('Desfazer troca o card pela versão devolvida e avisa "Desfeito."', () => {
+    doses.desfazer.mockReturnValue(of({ dose: dose({ id: 't' }), estoqueRestante: 10, aviso: null }));
+    const fixture = montar([agenda('Maria', [dose({ id: 't', status: 'TOMADA', tomadaEm: '2026-12-21T08:05:00-03:00' })])]);
+
+    botao(cards(fixture.nativeElement)[0], 'Desfazer').click();
+    fixture.detectChanges();
+
+    expect(doses.desfazer).toHaveBeenCalledWith('t');
+    expect(avisos.sucesso).toHaveBeenCalledWith('Desfeito.');
+    expect(botao(cards(fixture.nativeElement)[0], 'Tomei')).toBeTruthy();
+  });
+
+  it('erro ao desfazer mostra a mensagem da API', () => {
+    doses.desfazer.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: 'Só dá para desfazer até o fim do dia seguinte' } })),
+    );
+    const fixture = montar([agenda('Maria', [dose({ id: 't', status: 'TOMADA', tomadaEm: '2026-12-21T08:05:00-03:00' })])]);
+
+    botao(cards(fixture.nativeElement)[0], 'Desfazer').click();
+
+    expect(avisos.erro).toHaveBeenCalledWith('Só dá para desfazer até o fim do dia seguinte');
+  });
+
+  it('"Tomei em outro horário" pergunta a hora e manda tomadaEm; "Tomei" continua direto', () => {
+    const fixture = montar([agenda('Maria', [dose({ id: 'a' })])]);
+    const abrir = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of('2026-12-21T07:40:00-03:00') } as never);
+    doses.tomar.mockReturnValue(of({ dose: dose({ id: 'a', status: 'TOMADA', tomadaEm: '2026-12-21T07:40:00-03:00' }), estoqueRestante: 9, aviso: null }));
+
+    botao(cards(fixture.nativeElement)[0], 'Tomei em outro horário').click();
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(doses.tomar).toHaveBeenCalledWith('a', '2026-12-21T07:40:00-03:00');
+    fixture.detectChanges();
+    expect(cards(fixture.nativeElement)[0].textContent).toContain('Tomada às 07:40');
+  });
+
+  it('Tomei não abre diálogo', () => {
+    const fixture = montar([agenda('Maria', [dose({ id: 'a' })])]);
+    const abrir = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    doses.tomar.mockReturnValue(of({ dose: dose({ id: 'a', status: 'TOMADA', tomadaEm: '2026-12-21T08:01:00-03:00' }), estoqueRestante: 9, aviso: null }));
+
+    const tomei = Array.from(cards(fixture.nativeElement)[0].querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Tomei')!;
+    tomei.click();
+
+    expect(abrir).not.toHaveBeenCalled();
+    expect(doses.tomar).toHaveBeenCalledWith('a');
   });
 });

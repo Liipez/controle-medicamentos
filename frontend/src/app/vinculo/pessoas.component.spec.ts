@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
+import { AvisosService } from '../core/avisos.service';
 import { vinculo } from '../../testes/exemplos';
 import { PessoasComponent } from './pessoas.component';
 
@@ -81,5 +82,40 @@ describe('PessoasComponent', () => {
 
     http.expectOne('/api/vinculos/v2').flush(null);
     expect(navegar).toHaveBeenCalledWith('/pacientes');
+  });
+
+  // ---- convite para quem ainda não tem conta ----
+
+  const NOVA = vinculo({
+    id: 'v3', usuarioId: null, nome: null, email: 'nova@exemplo.com', papel: 'CUIDADOR', status: 'PENDENTE', semConta: true,
+  });
+
+  it('convite sem conta mostra o e-mail, explica e oferece mandar no WhatsApp', () => {
+    const fixture = abrir('u1', [vinculo(), NOVA]);
+    const card = fixture.nativeElement.querySelectorAll('mat-card')[1] as HTMLElement;
+
+    expect(card.querySelector('strong')?.textContent).toContain('nova@exemplo.com');
+    expect(card.textContent).toContain('Ainda não tem conta no app');
+    const link = Array.from(card.querySelectorAll('a')).find((a) => a.textContent?.includes('Mandar no WhatsApp')) as HTMLAnchorElement;
+    const mensagem =
+      'Oi! Estou usando o Controle de Medicamentos para cuidar da Maria. ' +
+      `Crie sua conta com o e-mail nova@exemplo.com para me ajudar: ${window.location.origin}`;
+    expect(link.getAttribute('href')).toBe('https://wa.me/?text=' + encodeURIComponent(mensagem));
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('depois de convidar um e-mail sem conta, o aviso explica o que fazer', () => {
+    const fixture = abrir('u1', [vinculo()]);
+    const sucesso = vi.spyOn(TestBed.inject(AvisosService), 'sucesso');
+    const tela = fixture.componentInstance;
+    tela.form.setValue({
+      email: 'nova@exemplo.com', papel: 'CUIDADOR', podeEditar: false, podeRegistrarDose: true, recebeAlertas: true,
+    });
+
+    tela.convidar();
+    http.expectOne('/api/pacientes/p1/convites').flush(NOVA);
+    http.expectOne('/api/pacientes/p1/vinculos').flush([vinculo(), NOVA]);
+
+    expect(sucesso).toHaveBeenCalledWith('Convite guardado. Mande o link para a pessoa criar a conta com este e-mail.');
   });
 });

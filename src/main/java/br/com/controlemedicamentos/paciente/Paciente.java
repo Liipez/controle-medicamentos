@@ -63,6 +63,12 @@ public class Paciente extends EntidadeAuditavel {
         this.usuario = usuario;
     }
 
+    public void alterarDados(String nome, LocalDate dataNascimento, String observacoes) {
+        this.nome = Objects.requireNonNull(nome);
+        this.dataNascimento = dataNascimento;
+        this.observacoes = observacoes;
+    }
+
     public void alterarObservacoes(String observacoes) {
         this.observacoes = observacoes;
     }

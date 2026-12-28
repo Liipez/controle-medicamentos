@@ -30,13 +30,17 @@ Depois do primeiro deploy, ligue um no outro:
    **Environment**, preencha `CORS_ORIGENS` com o endereço do site
    (ex.: `https://controle-medicamentos-front.onrender.com`, sem barra no final) e salve.
    Sem isso o navegador bloqueia as chamadas, e no console aparece um erro de "CORS".
+   No mesmo lugar, preencha `FRONT_URL` com o **mesmo** endereço do site: ele vai no link do
+   e-mail "Esqueci minha senha" (sem ele, o link apontaria para `http://localhost:4200`).
 3. Abra o endereço do site, crie uma conta e pronto.
 
 > Lembre: com a API "dormindo" (plano grátis), o primeiro login do dia demora cerca de 1 minuto.
 
 ## E-mails de verdade (opcional)
 
-Sem configurar nada, o app funciona, mas não manda e-mail. Para mandar, use um serviço de SMTP
+Sem configurar nada, o app funciona, mas não manda e-mail. **Sem e-mail, "Esqueci minha senha"
+não funciona** (o link de criar senha nova chega por e-mail) e ninguém recebe lembretes nem
+alertas. Para uso de verdade, configure. Para mandar, use um serviço de SMTP
 (por exemplo Brevo ou Resend, que têm plano grátis) e preencha no painel do Render, em
 **Environment**:
 
@@ -47,6 +51,7 @@ Sem configurar nada, o app funciona, mas não manda e-mail. Para mandar, use um 
 | `MAIL_PORT` | `587` |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | os dados que o serviço de SMTP te dá |
 | `EMAIL_REMETENTE` | `Controle de Medicamentos <avisos@seudominio.com>` |
+| `FRONT_URL` | `https://controle-medicamentos-front.onrender.com` (o endereço do site, para o link do e-mail) |
 
 ## Limites do plano grátis (importante saber)
 

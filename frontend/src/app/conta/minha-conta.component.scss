@@ -1,0 +1,22 @@
+section {
+  margin-bottom: 32px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sub {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.largo {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.perigo {
+  color: var(--vermelho-tarja);
+}

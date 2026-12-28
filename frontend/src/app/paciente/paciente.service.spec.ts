@@ -37,4 +37,15 @@ describe('PacienteService', () => {
 
     expect(http.expectOne('/api/pacientes/p1').request.method).toBe('GET');
   });
+
+  it('editar manda PUT e excluir manda DELETE', () => {
+    const svc = TestBed.inject(PacienteService);
+    const ctrl = TestBed.inject(HttpTestingController);
+    svc.editar('p1', { nome: 'Maria', dataNascimento: null, observacoes: null }).subscribe();
+    const put = ctrl.expectOne('/api/pacientes/p1');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ nome: 'Maria', dataNascimento: null, observacoes: null });
+    svc.excluir('p1').subscribe();
+    expect(ctrl.expectOne('/api/pacientes/p1').request.method).toBe('DELETE');
+  });
 });

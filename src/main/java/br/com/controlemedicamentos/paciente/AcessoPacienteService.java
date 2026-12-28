@@ -40,6 +40,15 @@ public class AcessoPacienteService {
         return vinculo;
     }
 
+    /** É o responsável: só ele exclui o paciente e convida ou remove pessoas. */
+    public VinculoCuidado exigirResponsavel(UUID usuarioId, UUID pacienteId) {
+        VinculoCuidado vinculo = exigirAcesso(usuarioId, pacienteId);
+        if (vinculo.getPapel() != PapelVinculo.RESPONSAVEL) {
+            throw new AcessoNegadoException("Só o responsável pelo paciente pode fazer isso");
+        }
+        return vinculo;
+    }
+
     /** Pode marcar doses como tomadas/puladas. */
     public VinculoCuidado exigirRegistroDeDose(UUID usuarioId, UUID pacienteId) {
         VinculoCuidado vinculo = exigirAcesso(usuarioId, pacienteId);

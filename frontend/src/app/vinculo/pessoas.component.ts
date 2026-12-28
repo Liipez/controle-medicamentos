@@ -74,6 +74,14 @@ export class PessoasComponent implements OnInit {
     });
   }
 
+  /** Mensagem pronta para quem ainda não tem conta: o endereço do app e o e-mail que deve usar. */
+  linkWhatsApp(p: Convite): string {
+    const mensagem =
+      `Oi! Estou usando o Controle de Medicamentos para cuidar da ${p.paciente}. ` +
+      `Crie sua conta com o e-mail ${p.email} para me ajudar: ${window.location.origin}`;
+    return 'https://wa.me/?text=' + encodeURIComponent(mensagem);
+  }
+
   convidar(): void {
     if (this.form.invalid || this.enviando()) {
       return;
@@ -81,11 +89,15 @@ export class PessoasComponent implements OnInit {
     this.enviando.set(true);
     const dados = this.form.getRawValue();
     this.vinculos.convidar(this.pacienteId(), { ...dados, email: dados.email.trim() }).subscribe({
-      next: () => {
+      next: (convite) => {
         this.form.reset();
         this.mostrandoFormulario.set(false);
         this.enviando.set(false);
-        this.avisos.sucesso('Convite enviado. A pessoa vê o convite quando entrar no app.');
+        this.avisos.sucesso(
+          convite.semConta
+            ? 'Convite guardado. Mande o link para a pessoa criar a conta com este e-mail.'
+            : 'Convite enviado. A pessoa vê o convite quando entrar no app.',
+        );
         this.carregar();
       },
       error: (erro) => {

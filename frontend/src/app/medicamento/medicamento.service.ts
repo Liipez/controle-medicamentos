@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Estoque, Medicamento, MedicamentoRequest, Posologia, PosologiaRequest } from '../core/api';
+import { Estoque, Medicamento, MedicamentoEdicao, MedicamentoRequest, Posologia, PosologiaRequest } from '../core/api';
 
 /** Conversa com o MedicamentoController, o EstoqueController e o PosologiaController. */
 @Injectable({ providedIn: 'root' })
@@ -20,6 +20,21 @@ export class MedicamentoService {
 
   buscar(id: string): Observable<Medicamento> {
     return this.http.get<Medicamento>(`/api/medicamentos/${id}`);
+  }
+
+  /** Corrige os dados do remédio (o estoque não muda). */
+  editar(id: string, dados: MedicamentoEdicao): Observable<Medicamento> {
+    return this.http.put<Medicamento>(`/api/medicamentos/${id}`, dados);
+  }
+
+  /** Voltou a tomar um remédio parado (a receita é cadastrada de novo). */
+  reativar(id: string): Observable<Medicamento> {
+    return this.http.post<Medicamento>(`/api/medicamentos/${id}/reativar`, {});
+  }
+
+  /** Com quantos dias de antecedência avisar que está acabando (1 a 60). */
+  aviso(id: string, dias: number): Observable<Estoque> {
+    return this.http.put<Estoque>(`/api/medicamentos/${id}/estoque/aviso`, { diasParaAviso: dias });
   }
 
   /** Parou de tomar: encerra as receitas e apaga as doses futuras (o histórico fica). */
@@ -47,6 +62,11 @@ export class MedicamentoService {
 
   criarReceita(id: string, dados: PosologiaRequest): Observable<Posologia> {
     return this.http.post<Posologia>(`/api/medicamentos/${id}/posologias`, dados);
+  }
+
+  /** Troca a receita: a antiga é encerrada hoje e a nova vale daqui para a frente. */
+  editarReceita(posologiaId: string, dados: PosologiaRequest): Observable<Posologia> {
+    return this.http.put<Posologia>(`/api/posologias/${posologiaId}`, dados);
   }
 
   encerrarReceita(posologiaId: string): Observable<Posologia> {

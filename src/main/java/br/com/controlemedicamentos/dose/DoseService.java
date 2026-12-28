@@ -79,7 +79,7 @@ public class DoseService {
         // o idoso tomou, e o que está errado é o estoque registrado (avisamos).
         Estoque estoque = estoques.findById(dose.getPosologia().getMedicamento().getId()).orElse(null);
         String aviso = null;
-        if (estoque != null && !movimentacoes.existsByDoseIdAndTipo(dose.getId(), TipoMovimentacao.BAIXA_DOSE)) {
+        if (estoque != null && !movimentacoes.temBaixaAtiva(dose.getId())) {
             if (estoque.getQuantidade().compareTo(dose.getQuantidade()) >= 0) {
                 movimentacoes.save(MovimentacaoEstoque.baixaDose(estoque, dose, quem));
             } else {
@@ -100,6 +100,31 @@ public class DoseService {
         return new RegistroDoseResponse(resposta(dose, agora), restante, null);
     }
 
+    /**
+     * Desfaz o Tomei / Pulei. Se a dose tinha dado baixa, devolve ao estoque com um estorno
+     * (o histórico mostra as duas coisas). Só até o fim do dia seguinte ao horário da dose,
+     * para ninguém mexer no histórico antigo.
+     */
+    @Transactional
+    public RegistroDoseResponse desfazer(UUID usuarioId, UUID doseId) {
+        Dose dose = comPermissaoDeRegistrar(usuarioId, doseId);
+        Instant agora = relogio.instant();
+        ZoneId fuso = dose.getPaciente().getFusoHorario();
+        Instant limite = LocalDate.ofInstant(dose.getAgendadaPara(), fuso).plusDays(2).atStartOfDay(fuso).toInstant();
+        if (!agora.isBefore(limite)) {
+            throw new RegraNegocioException("Só dá para desfazer até o fim do dia seguinte");
+        }
+
+        dose.desfazer(agora);
+
+        Estoque estoque = estoques.findById(dose.getPosologia().getMedicamento().getId()).orElse(null);
+        if (estoque != null && movimentacoes.temBaixaAtiva(dose.getId())) {
+            movimentacoes.save(MovimentacaoEstoque.estornoDose(estoque, dose, usuarios.getReferenceById(usuarioId)));
+        }
+        BigDecimal restante = estoque == null ? null : estoque.getQuantidade();
+        return new RegistroDoseResponse(resposta(dose, agora), restante, null);
+    }
+
     private AgendaResponse agendaDe(Paciente paciente, LocalDate data) {
         ZoneId fuso = paciente.getFusoHorario();
         Instant agora = relogio.instant();
@@ -116,6 +141,14 @@ public class DoseService {
 
     /** 404 sem vínculo (a dose "não existe"), 403 com vínculo mas sem permissão de registrar. */
     private Dose registravel(UUID usuarioId, UUID doseId) {
+        Dose dose = comPermissaoDeRegistrar(usuarioId, doseId);
+        if (dose.getAgendadaPara().isAfter(relogio.instant().plus(ANTECEDENCIA_MAXIMA))) {
+            throw new RegraNegocioException("Esta dose ainda está longe do horário; registre mais perto da hora");
+        }
+        return dose;
+    }
+
+    private Dose comPermissaoDeRegistrar(UUID usuarioId, UUID doseId) {
         Dose dose = doses.findById(doseId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Dose não encontrada"));
         UUID pacienteId = dose.getPaciente().getId();
@@ -125,10 +158,6 @@ public class DoseService {
             throw new RecursoNaoEncontradoException("Dose não encontrada");
         }
         acesso.exigirRegistroDeDose(usuarioId, pacienteId);
-
-        if (dose.getAgendadaPara().isAfter(relogio.instant().plus(ANTECEDENCIA_MAXIMA))) {
-            throw new RegraNegocioException("Esta dose ainda está longe do horário; registre mais perto da hora");
-        }
         return dose;
     }
 

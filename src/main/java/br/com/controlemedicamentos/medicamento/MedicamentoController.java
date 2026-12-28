@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -47,6 +48,19 @@ public class MedicamentoController {
     @Operation(summary = "Detalhe de um remédio")
     public MedicamentoResponse buscar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID medicamentoId) {
         return medicamentos.buscar(UsuarioLogado.id(jwt), medicamentoId);
+    }
+
+    @PutMapping("/api/medicamentos/{medicamentoId}")
+    @Operation(summary = "Corrige nome, unidade, concentração e instruções (não mexe no estoque)")
+    public MedicamentoResponse editar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID medicamentoId,
+                                      @Valid @RequestBody MedicamentoEdicaoRequest req) {
+        return medicamentos.editar(UsuarioLogado.id(jwt), medicamentoId, req);
+    }
+
+    @PostMapping("/api/medicamentos/{medicamentoId}/reativar")
+    @Operation(summary = "Voltou a tomar: o remédio parado volta para a lista (cadastre a receita de novo)")
+    public MedicamentoResponse reativar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID medicamentoId) {
+        return medicamentos.reativar(UsuarioLogado.id(jwt), medicamentoId);
     }
 
     @PostMapping("/api/medicamentos/{medicamentoId}/desativar")
