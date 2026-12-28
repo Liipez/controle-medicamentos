@@ -9,6 +9,10 @@ app:
   notificacoes:
     email:
       habilitado: true          # envia para o Mailpit do compose (http://localhost:8025)
+    push:
+      habilitado: true          # chaves VAPID de DESENVOLVIMENTO (gere outras para produção)
+      chave-publica: BAO2VDnyHrZQUMxMHSpIA-jphJLWETM75W3hiTuqzocf9ycXUH4Jl0GVuMKcUXT5JRJRAl0BlzR2zK9vGUmlXo8
+      chave-privada: YInoHQldHFpMQO9sdG8Akn7lHm8LCo8YQp2c1DYMvp4
 
 spring:
   mail:

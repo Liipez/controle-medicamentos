@@ -70,6 +70,11 @@ app:
     email:
       habilitado: ${EMAIL_HABILITADO:false}   # sem servidor de e-mail configurado, não envia
       remetente: ${EMAIL_REMETENTE:Controle de Medicamentos <nao-responda@controlemedicamentos.app>}
+    push:
+      habilitado: ${PUSH_HABILITADO:false}     # aviso no celular; precisa das chaves VAPID abaixo
+      chave-publica: ${VAPID_CHAVE_PUBLICA:}
+      chave-privada: ${VAPID_CHAVE_PRIVADA:}
+      assunto: ${VAPID_ASSUNTO:mailto:avisos@controlemedicamentos.app}
     max-tentativas: 5
     despacho-intervalo: PT30S   # de quanto em quanto tempo os avisos pendentes são enviados
   avisos:
