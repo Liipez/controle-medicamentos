@@ -27,3 +27,14 @@
   margin-bottom: 24px;
   }
 
+
+.de-quem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.de-quem mat-button-toggle-group {
+  align-self: flex-start;
+}

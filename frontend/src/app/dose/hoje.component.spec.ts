@@ -3,7 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { of, Subject, throwError } from 'rxjs';
-import { Agenda, Convite, Dose, RegistroDose } from '../core/api';
+import { Agenda, Convite, Dose, Paciente, RegistroDose } from '../core/api';
+import { PacienteService } from '../paciente/paciente.service';
 import { AvisosService } from '../core/avisos.service';
 import { DoseService } from './dose.service';
 import { HojeComponent } from './hoje.component';
@@ -42,7 +43,7 @@ describe('HojeComponent', () => {
   const doses = { agenda: vi.fn(), tomar: vi.fn(), pular: vi.fn(), desfazer: vi.fn(), convitesPendentes: vi.fn() };
   const avisos = { sucesso: vi.fn(), erro: vi.fn() };
 
-  function montar(agendas: Agenda[], convites: Convite[] = []) {
+  function montar(agendas: Agenda[], convites: Convite[] = [], pacientes: Partial<Paciente>[] = []) {
     doses.agenda.mockReturnValue(of(agendas));
     doses.convitesPendentes.mockReturnValue(of(convites));
     TestBed.configureTestingModule({
@@ -51,6 +52,7 @@ describe('HojeComponent', () => {
         provideRouter([]),
         { provide: DoseService, useValue: doses },
         { provide: AvisosService, useValue: avisos },
+        { provide: PacienteService, useValue: { listar: () => of(pacientes) } },
       ],
     });
     const fixture = TestBed.createComponent(HojeComponent);
@@ -227,5 +229,30 @@ describe('HojeComponent', () => {
 
     expect(abrir).not.toHaveBeenCalled();
     expect(doses.tomar).toHaveBeenCalledWith('a');
+  });
+
+  it('sem paciente nenhum, oferece cuidar dos meus remédios ou de outra pessoa', () => {
+    const fixture = montar([]);
+    const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
+
+    const meus = links.find((a) => a.textContent?.includes('Cuidar dos meus remédios'));
+    const outra = links.find((a) => a.textContent?.includes('Cuidar de outra pessoa'));
+    expect(meus?.getAttribute('href')).toBe('/pacientes?para=mim');
+    expect(outra?.getAttribute('href')).toBe('/pacientes');
+  });
+
+  it('com o próprio cadastro, mostra o link Modo tela grande', () => {
+    const fixture = montar([agenda('Felipe', [])], [], [{ id: 'p1', souEu: true }]);
+    const link = (Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[]).find((a) =>
+      a.textContent?.includes('Modo tela grande'),
+    );
+
+    expect(link?.getAttribute('href')).toBe('/tela-grande');
+  });
+
+  it('sem o próprio cadastro, não mostra o Modo tela grande', () => {
+    const fixture = montar([agenda('Maria', [])], [], [{ id: 'p1', souEu: false }]);
+
+    expect(fixture.nativeElement.textContent).not.toContain('Modo tela grande');
   });
 });

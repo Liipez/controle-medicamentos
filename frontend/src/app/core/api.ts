@@ -102,6 +102,10 @@ export interface Paciente {
   meuPapel: PapelVinculo;
   podeEditar: boolean;
   podeRegistrarDose: boolean;
+  /** O paciente sou eu (é a minha conta). */
+  souEu: boolean;
+  /** O próprio paciente tem conta no app (ou eu, ou alguém convidado). */
+  temAcessoProprio: boolean;
 }
 
 /** O que mandamos para cadastrar (PacienteRequest.java). */
@@ -109,6 +113,8 @@ export interface PacienteRequest {
   nome: string;
   dataNascimento: string | null;
   observacoes: string | null;
+  /** Só ao cadastrar: os remédios são de quem está cadastrando. */
+  paraMim?: boolean;
 }
 
 /** As unidades que o back-end aceita (UnidadeMedida.java). */
