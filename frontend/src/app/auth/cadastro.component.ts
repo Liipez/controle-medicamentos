@@ -35,7 +35,7 @@ export class CadastroComponent {
     this.erro.set(null);
     this.enviando.set(true);
     this.auth.cadastrar(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigateByUrl('/hoje'),
+      next: () => this.router.navigateByUrl('/'),
       error: (e) => {
         const p = lerProblema(e);
         this.erro.set(p.mensagem);

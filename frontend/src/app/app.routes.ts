@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { logadoGuard, visitanteGuard } from './core/auth/auth.guard';
+import { inicioGuard } from './core/auth/inicio.guard';
 
 /**
  * Todas as telas do app. Cada uma só é baixada quando a pessoa abre (loadComponent),
@@ -29,6 +30,13 @@ export const routes: Routes = [
     path: 'redefinir-senha',
     title: 'Senha nova',
     loadComponent: () => import('./auth/redefinir-senha.component').then((m) => m.RedefinirSenhaComponent),
+  },
+  {
+    // Sem o menu lateral: só a próxima dose, para quem toma os próprios remédios.
+    path: 'tela-grande',
+    canActivate: [logadoGuard],
+    title: 'Meus remédios',
+    loadComponent: () => import('./dose/tela-grande.component').then((m) => m.TelaGrandeComponent),
   },
   {
     path: '',
@@ -67,8 +75,9 @@ export const routes: Routes = [
         title: 'Minha conta',
         loadComponent: () => import('./conta/minha-conta.component').then((m) => m.MinhaContaComponent),
       },
-      { path: '', pathMatch: 'full', redirectTo: 'hoje' },
+      // A guarda sempre redireciona: tela grande ou Hoje.
+      { path: '', pathMatch: 'full', canActivate: [inicioGuard], children: [] },
     ],
   },
-  { path: '**', redirectTo: 'hoje' },
+  { path: '**', redirectTo: '' },
 ];

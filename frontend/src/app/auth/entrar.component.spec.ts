@@ -27,7 +27,7 @@ describe('EntrarComponent', () => {
     expect(botao(fixture.nativeElement).disabled).toBe(true);
   });
 
-  it('com dados válidos, entra e vai para /hoje', () => {
+  it('com dados válidos, entra e vai para o início', () => {
     auth.entrar.mockReturnValue(of(undefined));
     const fixture = montar();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -37,7 +37,7 @@ describe('EntrarComponent', () => {
     botao(fixture.nativeElement).click();
 
     expect(auth.entrar).toHaveBeenCalledWith('a@b.com', '12345678');
-    expect(navegar).toHaveBeenCalledWith('/hoje');
+    expect(navegar).toHaveBeenCalledWith('/');
   });
 
   it('senha errada mostra a mensagem da API', () => {

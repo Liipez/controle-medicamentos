@@ -22,10 +22,10 @@ describe('guards', () => {
     expect(rodar(logadoGuard)).toBe(true);
   });
 
-  it('visitanteGuard com token manda para /hoje', () => {
+  it('visitanteGuard com token manda para o início', () => {
     TestBed.inject(TokenStore).salvar('t1');
     const r = rodar(visitanteGuard) as UrlTree;
-    expect(TestBed.inject(Router).serializeUrl(r)).toBe('/hoje');
+    expect(TestBed.inject(Router).serializeUrl(r)).toBe('/');
   });
 
   it('visitanteGuard sem token deixa passar', () => {
