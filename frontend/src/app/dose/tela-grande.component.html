@@ -51,6 +51,17 @@
     }
   }
 
+  @if (pacienteId() && perguntarAvisos()) {
+    <section class="pergunta-avisos">
+      <p class="pergunta">Receber aviso na hora do remédio?</p>
+      <p class="sub">O celular toca mesmo com o app fechado.</p>
+      <div class="botoes">
+        <button mat-flat-button (click)="aceitarAvisos()">Sim</button>
+        <button mat-button (click)="recusarAvisos()">Agora não</button>
+      </div>
+    </section>
+  }
+
   <nav class="rodape" aria-label="Mais opções">
     @if (pacienteId()) {
       <a mat-button routerLink="/hoje">Ver o dia todo</a>

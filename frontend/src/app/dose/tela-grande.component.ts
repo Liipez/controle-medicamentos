@@ -6,6 +6,7 @@ import { Agenda, Dose, horaDe, UnidadeMedida } from '../core/api';
 import { AuthService } from '../core/auth/auth.service';
 import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
+import { AvisosCelularService } from '../conta/avisos-celular.service';
 import { quantidadeTexto } from '../medicamento/unidades';
 import { PacienteService } from '../paciente/paciente.service';
 import { DoseService } from './dose.service';
@@ -30,6 +31,11 @@ export class TelaGrandeComponent implements OnInit {
   private readonly avisos = inject(AvisosService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly celular = inject(AvisosCelularService);
+
+  /** Já perguntamos uma vez se quer aviso no celular (neste aparelho). */
+  private readonly jaPerguntou = signal(localStorage.getItem(PERGUNTADO) !== null);
+  readonly perguntarAvisos = computed(() => !this.jaPerguntou() && this.celular.situacao() === 'desligado');
 
   /** undefined = carregando; null = esta conta não é o próprio paciente de ninguém. */
   readonly pacienteId = signal<string | null | undefined>(undefined);
@@ -83,6 +89,25 @@ export class TelaGrandeComponent implements OnInit {
 
   ocupada(id: string): boolean {
     return this.registro.ocupada(id);
+  }
+
+  async aceitarAvisos(): Promise<void> {
+    this.marcarPerguntado();
+    try {
+      await this.celular.ligar();
+      this.avisos.sucesso('Pronto! O celular vai avisar na hora do remédio.');
+    } catch (e) {
+      this.avisos.erro(e instanceof Error ? e.message : 'Não foi possível ligar os avisos.');
+    }
+  }
+
+  recusarAvisos(): void {
+    this.marcarPerguntado();
+  }
+
+  private marcarPerguntado(): void {
+    localStorage.setItem(PERGUNTADO, 'sim');
+    this.jaPerguntou.set(true);
   }
 
   sair(): void {
@@ -150,6 +175,8 @@ export class TelaGrandeComponent implements OnInit {
     this.verAmanha();
   }
 }
+
+const PERGUNTADO = 'cm.avisos.perguntado';
 
 /** "2026-12-21" → "2026-12-22" */
 function somarUmDia(dia: string): string {

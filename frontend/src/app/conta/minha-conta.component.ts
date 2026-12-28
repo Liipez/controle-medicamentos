@@ -12,13 +12,15 @@ import { AuthService } from '../core/auth/auth.service';
 import { TokenStore } from '../core/auth/token.store';
 import { AvisosService } from '../core/avisos.service';
 import { aplicarErrosNoFormulario, lerProblema } from '../core/problema';
+import { AvisosCelularComponent } from './avisos-celular.component';
 import { ContaService } from './conta.service';
 import { ExcluirContaDialogComponent } from './excluir-conta-dialog.component';
 
 /** Minha conta: meus dados, trocar a senha, baixar ou excluir o que o app guarda. */
 @Component({
   selector: 'app-minha-conta',
-  imports: [ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [
+    AvisosCelularComponent,ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './minha-conta.component.html',
   styleUrl: './minha-conta.component.scss',
 })

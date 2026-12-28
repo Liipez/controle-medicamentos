@@ -8,6 +8,8 @@ import { AvisosService } from '../core/avisos.service';
 import { PacienteService } from '../paciente/paciente.service';
 import { DoseService } from './dose.service';
 import { TelaGrandeComponent } from './tela-grande.component';
+import { signal } from '@angular/core';
+import { AvisosCelularService, SituacaoAvisos } from '../conta/avisos-celular.service';
 
 function dose(parcial: Partial<Dose>): Dose {
   return {
@@ -29,6 +31,8 @@ describe('TelaGrandeComponent', () => {
   const avisos = { sucesso: vi.fn(), erro: vi.fn() };
   const auth = { sair: vi.fn() };
 
+  const celular = { situacao: signal<SituacaoAvisos>('sem-suporte'), ligar: vi.fn(async () => undefined) };
+
   function montar(pacientes: Partial<Paciente>[]) {
     TestBed.configureTestingModule({
       imports: [TelaGrandeComponent],
@@ -38,6 +42,7 @@ describe('TelaGrandeComponent', () => {
         { provide: AvisosService, useValue: avisos },
         { provide: AuthService, useValue: auth },
         { provide: PacienteService, useValue: { listar: () => of(pacientes) } },
+        { provide: AvisosCelularService, useValue: celular },
       ],
     });
     const fixture = TestBed.createComponent(TelaGrandeComponent);
@@ -53,6 +58,8 @@ describe('TelaGrandeComponent', () => {
     Object.values(doses).forEach((f) => f.mockReset());
     Object.values(avisos).forEach((f) => f.mockReset());
     localStorage.clear();
+    celular.situacao.set('sem-suporte');
+    celular.ligar.mockReset();
   });
 
   afterEach(() => vi.useRealTimers());
@@ -174,5 +181,46 @@ describe('TelaGrandeComponent', () => {
 
     document.dispatchEvent(new Event('visibilitychange'));
     expect(doses.agendaDoPaciente).toHaveBeenCalledTimes(3);
+  });
+
+  it('na primeira vez, pergunta se quer receber aviso na hora do remédio', async () => {
+    celular.situacao.set('desligado');
+    doses.agendaDoPaciente.mockReturnValue(of(agenda('2026-12-21', [dose({ id: 'b' })])));
+    const fixture = montar(MARIA);
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('Receber aviso na hora do remédio?');
+
+    botao(el, 'Sim').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(celular.ligar).toHaveBeenCalled();
+    expect(el.textContent).not.toContain('Receber aviso na hora do remédio?');
+    expect(localStorage.getItem('cm.avisos.perguntado')).toBe('sim');
+  });
+
+  it('Agora não guarda a resposta e não pergunta de novo', () => {
+    celular.situacao.set('desligado');
+    doses.agendaDoPaciente.mockReturnValue(of(agenda('2026-12-21', [dose({ id: 'b' })])));
+    const fixture = montar(MARIA);
+
+    botao(fixture.nativeElement, 'Agora não').click();
+    fixture.detectChanges();
+
+    expect(celular.ligar).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).not.toContain('Receber aviso na hora do remédio?');
+    expect(localStorage.getItem('cm.avisos.perguntado')).toBe('sim');
+  });
+
+  it('não pergunta se já perguntou, ou se os avisos já estão ligados', () => {
+    localStorage.setItem('cm.avisos.perguntado', 'sim');
+    celular.situacao.set('desligado');
+    doses.agendaDoPaciente.mockReturnValue(of(agenda('2026-12-21', [dose({ id: 'b' })])));
+    expect(montar(MARIA).nativeElement.textContent).not.toContain('Receber aviso na hora do remédio?');
+
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    celular.situacao.set('ligado');
+    expect(montar(MARIA).nativeElement.textContent).not.toContain('Receber aviso na hora do remédio?');
   });
 });
