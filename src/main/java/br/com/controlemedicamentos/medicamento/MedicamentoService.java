@@ -2,12 +2,16 @@ package br.com.controlemedicamentos.medicamento;
 
 import br.com.controlemedicamentos.compartilhado.RegraNegocioException;
 import br.com.controlemedicamentos.dose.DoseRepository;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.notificacao.ConsultaEstoque;
 import br.com.controlemedicamentos.paciente.AcessoPacienteService;
 import br.com.controlemedicamentos.paciente.Paciente;
 import br.com.controlemedicamentos.posologia.Posologia;
 import br.com.controlemedicamentos.posologia.PosologiaRepository;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,11 +34,14 @@ public class MedicamentoService {
     private final ConsultaEstoque consultaEstoque;
     private final Clock relogio;
 
+    private final HistoricoService historico;
+
     public MedicamentoService(MedicamentoRepository medicamentos, EstoqueRepository estoques,
                               MovimentacaoEstoqueRepository movimentacoes, PosologiaRepository posologias,
                               DoseRepository doses, UsuarioRepository usuarios,
                               AcessoPacienteService acessoPaciente, AcessoMedicamento acesso,
-                              ConsultaEstoque consultaEstoque, Clock relogio) {
+                              ConsultaEstoque consultaEstoque, HistoricoService historico, Clock relogio) {
+        this.historico = historico;
         this.medicamentos = medicamentos;
         this.estoques = estoques;
         this.movimentacoes = movimentacoes;
@@ -56,6 +63,7 @@ public class MedicamentoService {
         med.alterarDetalhes(req.principioAtivo(), req.concentracao(), req.formaFarmaceutica(),
                 req.instrucoes(), null);
         medicamentos.save(med);
+        evento(med, TipoEvento.REMEDIO_CADASTRADO, usuarioId);
 
         Estoque estoque = estoques.save(new Estoque(med));
         if (req.estoqueInicial() != null && req.estoqueInicial().signum() > 0) {
@@ -92,6 +100,7 @@ public class MedicamentoService {
             throw new RegraNegocioException("Este medicamento já foi desativado");
         }
         med.desativar();
+        evento(med, TipoEvento.REMEDIO_PARADO, usuarioId);
         for (Posologia p : posologias.findByMedicamentoIdAndAtivaTrue(medicamentoId)) {
             p.encerrar();
             doses.excluirPendentesFuturas(p.getId(), relogio.instant());
@@ -104,6 +113,7 @@ public class MedicamentoService {
         Medicamento med = acesso.exigirEdicao(usuarioId, medicamentoId);
         med.editar(req.nome(), req.unidade(), req.principioAtivo(), req.concentracao(),
                 req.formaFarmaceutica(), req.instrucoes());
+        evento(med, TipoEvento.REMEDIO_EDITADO, usuarioId);
         return resposta(med);
     }
 
@@ -114,7 +124,12 @@ public class MedicamentoService {
             throw new RegraNegocioException("Este medicamento já está em uso");
         }
         med.reativar();
+        evento(med, TipoEvento.REMEDIO_REATIVADO, usuarioId);
         return resposta(med);
+    }
+
+    private void evento(Medicamento med, TipoEvento tipo, UUID usuarioId) {
+        historico.registrar(med.getPaciente(), tipo, usuarioId, DetalheEvento.remedio(med), relogio.instant());
     }
 
     MedicamentoResponse resposta(Medicamento med) {

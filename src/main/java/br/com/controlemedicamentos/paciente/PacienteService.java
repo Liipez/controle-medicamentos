@@ -1,8 +1,12 @@
 package br.com.controlemedicamentos.paciente;
 
 import br.com.controlemedicamentos.compartilhado.ConflitoException;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.usuario.Usuario;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,8 +23,12 @@ public class PacienteService {
     private final AcessoPacienteService acesso;
     private final Clock relogio;
 
+    private final HistoricoService historico;
+
     public PacienteService(PacienteRepository pacientes, VinculoCuidadoRepository vinculos,
-                           UsuarioRepository usuarios, AcessoPacienteService acesso, Clock relogio) {
+                           UsuarioRepository usuarios, AcessoPacienteService acesso, HistoricoService historico,
+                           Clock relogio) {
+        this.historico = historico;
         this.pacientes = pacientes;
         this.vinculos = vinculos;
         this.usuarios = usuarios;
@@ -67,6 +75,8 @@ public class PacienteService {
         VinculoCuidado vinculo = acesso.exigirEdicao(usuarioId, pacienteId);
         Paciente paciente = vinculo.getPaciente();
         paciente.alterarDados(req.nome().trim(), req.dataNascimento(), req.observacoes());
+        // Sem dizer o quê: observações são dado de saúde e não vão para o histórico.
+        historico.registrar(paciente, TipoEvento.PACIENTE_EDITADO, usuarioId, DetalheEvento.nenhum(), relogio.instant());
         return PacienteResponse.de(paciente, vinculo);
     }
 

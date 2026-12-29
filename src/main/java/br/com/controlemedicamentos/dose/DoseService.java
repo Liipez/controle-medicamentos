@@ -2,6 +2,10 @@ package br.com.controlemedicamentos.dose;
 
 import br.com.controlemedicamentos.compartilhado.RecursoNaoEncontradoException;
 import br.com.controlemedicamentos.compartilhado.RegraNegocioException;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.FrasesEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.medicamento.Estoque;
 import br.com.controlemedicamentos.medicamento.EstoqueRepository;
 import br.com.controlemedicamentos.medicamento.MovimentacaoEstoque;
@@ -12,6 +16,7 @@ import br.com.controlemedicamentos.paciente.Paciente;
 import br.com.controlemedicamentos.paciente.PacienteRepository;
 import br.com.controlemedicamentos.usuario.Usuario;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,9 +44,12 @@ public class DoseService {
     private final AcessoPacienteService acesso;
     private final Clock relogio;
 
+    private final HistoricoService historico;
+
     public DoseService(DoseRepository doses, PacienteRepository pacientes, EstoqueRepository estoques,
                        MovimentacaoEstoqueRepository movimentacoes, UsuarioRepository usuarios,
-                       AcessoPacienteService acesso, Clock relogio) {
+                       AcessoPacienteService acesso, HistoricoService historico, Clock relogio) {
+        this.historico = historico;
         this.doses = doses;
         this.pacientes = pacientes;
         this.estoques = estoques;
@@ -74,6 +82,10 @@ public class DoseService {
         Usuario quem = usuarios.getReferenceById(usuarioId);
 
         dose.marcarTomada(quem, tomadaEm, agora);
+        String outroHorario = Duration.between(tomadaEm, agora).abs().compareTo(Duration.ofMinutes(1)) > 0
+                ? "tomou às " + FrasesEvento.hora(tomadaEm, dose.getPaciente().getFusoHorario())
+                : null;
+        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_TOMADA, quem, DetalheEvento.dose(dose, outroHorario), agora);
 
         // Baixa no estoque. Se não tiver o suficiente, a dose vale do mesmo jeito:
         // o idoso tomou, e o que está errado é o estoque registrado (avisamos).
@@ -94,7 +106,10 @@ public class DoseService {
     public RegistroDoseResponse pular(UUID usuarioId, UUID doseId, PularDoseRequest req) {
         Dose dose = registravel(usuarioId, doseId);
         Instant agora = relogio.instant();
-        dose.marcarPulada(usuarios.getReferenceById(usuarioId), req.motivo().trim(), agora);
+        Usuario quem = usuarios.getReferenceById(usuarioId);
+        dose.marcarPulada(quem, req.motivo().trim(), agora);
+        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_PULADA, quem,
+                DetalheEvento.dose(dose, req.motivo().trim()), agora);
         BigDecimal restante = estoques.findById(dose.getPosologia().getMedicamento().getId())
                 .map(Estoque::getQuantidade).orElse(null);
         return new RegistroDoseResponse(resposta(dose, agora), restante, null);
@@ -116,6 +131,8 @@ public class DoseService {
         }
 
         dose.desfazer(agora);
+        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_DESFEITA, usuarios.getReferenceById(usuarioId),
+                DetalheEvento.dose(dose, null), agora);
 
         Estoque estoque = estoques.findById(dose.getPosologia().getMedicamento().getId()).orElse(null);
         if (estoque != null && movimentacoes.temBaixaAtiva(dose.getId())) {

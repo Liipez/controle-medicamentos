@@ -36,6 +36,7 @@ e avisarem a família quando uma dose é perdida ou o remédio está acabando.
 | Minha conta, Esqueci minha senha, convite para quem ainda não tem conta | ✅ |
 | O próprio paciente no celular dele ("é para mim" e convite), modo tela grande | ✅ |
 | App instalável (PWA) e aviso no celular (Web Push) | ✅ |
+| Histórico (quem fez o quê), calendário do mês e lista de compras com WhatsApp | ✅ |
 
 ## Front-end (Angular)
 
@@ -71,7 +72,10 @@ Abra http://localhost:4200. O `ng serve` repassa as chamadas `/api` para a porta
 | Paciente → Remédios | Remédios com estoque, "dias restantes", selo **Acabando**, cadastro, **Comprei mais** e **remédios parados** (Voltar a tomar) |
 | Remédio | **Editar**, estoque com histórico, **Corrigir quantidade**, **quando avisar que está acabando**, receitas (horários certos ou de X em X horas, **Mais opções**: início e tolerância), **Editar receita**, encerrar receita, **Parou de tomar** |
 | Paciente → Painel | Adesão em % (7 ou 30 dias), gráfico dia a dia, adesão por remédio, o que está acabando e **PDF para o médico** |
+| Paciente → Painel → Calendário do mês | Cada dia pintado pela adesão (verde 90% ou mais, amarelo 60% a 89%, vermelho menos de 60%, cinza sem dose); tocar num dia mostra as doses dele |
+| Paciente → Histórico | Tudo o que aconteceu, quem fez e quando ("Ana marcou Tomei…", "Felipe comprou 30 comprimidos…"), agrupado por dia, com **Ver mais** |
 | Paciente → Pessoas | Quem cuida, convidar por e-mail (mesmo quem ainda não tem conta, com **Mandar no WhatsApp**), **Dar acesso ao próprio paciente**, permissões (marcar dose, editar, receber alertas), remover / sair |
+| Compras | O que acaba nesta semana, de todos os pacientes, quanto comprar para 30 dias, **Comprei** e **Mandar no WhatsApp**; o menu mostra quantos remédios faltam |
 | Convites | Convites recebidos, Aceitar / Recusar |
 | Minha conta | Mudar nome e e-mail, trocar a senha (desconecta os outros aparelhos), **Avisos neste celular**, **Baixar meus dados**, **Excluir a conta** |
 

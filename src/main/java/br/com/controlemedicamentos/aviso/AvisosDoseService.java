@@ -2,12 +2,16 @@ package br.com.controlemedicamentos.aviso;
 
 import br.com.controlemedicamentos.dose.Dose;
 import br.com.controlemedicamentos.dose.DoseRepository;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.notificacao.NotificacaoService;
 import br.com.controlemedicamentos.notificacao.TipoNotificacao;
 import br.com.controlemedicamentos.paciente.StatusVinculo;
 import br.com.controlemedicamentos.paciente.VinculoCuidado;
 import br.com.controlemedicamentos.paciente.VinculoCuidadoRepository;
 import br.com.controlemedicamentos.usuario.Usuario;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,13 +44,16 @@ public class AvisosDoseService {
     private final Duration janelaLembrete;
     private final Duration maxAtrasoAlerta;
 
+    private final HistoricoService historico;
+
     public AvisosDoseService(DoseRepository doses, VinculoCuidadoRepository vinculos,
-                             NotificacaoService notificacoes, Clock relogio,
+                             NotificacaoService notificacoes, HistoricoService historico, Clock relogio,
                              @Value("${app.avisos.lembrete-janela:PT10M}") Duration janelaLembrete,
                              @Value("${app.avisos.alerta-perdida-max-atraso:PT24H}") Duration maxAtrasoAlerta) {
         this.doses = doses;
         this.vinculos = vinculos;
         this.notificacoes = notificacoes;
+        this.historico = historico;
         this.relogio = relogio;
         this.janelaLembrete = janelaLembrete;
         this.maxAtrasoAlerta = maxAtrasoAlerta;
@@ -97,6 +104,7 @@ public class AvisosDoseService {
         if (dose == null || !dose.marcarPerdidaSeExpirou(agora)) {
             return false;
         }
+        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_PERDIDA, (Usuario) null, DetalheEvento.dose(dose, null), agora);
         Instant fimTolerancia = dose.getAgendadaPara().plus(Duration.ofMinutes(dose.getPosologia().getToleranciaMinutos()));
         if (Duration.between(fimTolerancia, agora).compareTo(maxAtrasoAlerta) <= 0) {
             List<Usuario> familia = usuarios(vinculos.findByPacienteIdAndStatusAndRecebeAlertasTrue(

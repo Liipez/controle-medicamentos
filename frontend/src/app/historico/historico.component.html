@@ -1,0 +1,21 @@
+@if (carregado() && eventos().length === 0) {
+  <p class="vazio">Nada aconteceu ainda.</p>
+}
+
+@for (grupo of grupos(); track grupo.titulo) {
+  <section class="dia">
+    <h3>{{ grupo.titulo }}</h3>
+    <ul>
+      @for (e of grupo.eventos; track e.id) {
+        <li>
+          <span class="hora">{{ horaDe(e.quando) }}</span>
+          <span class="frase">{{ e.frase }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (temMais()) {
+  <button mat-stroked-button class="mais" [disabled]="carregando()" (click)="verMais()">Ver mais</button>
+}

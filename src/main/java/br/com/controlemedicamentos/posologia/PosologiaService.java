@@ -5,9 +5,14 @@ import br.com.controlemedicamentos.compartilhado.RegraNegocioException;
 import br.com.controlemedicamentos.dose.DoseRepository;
 import br.com.controlemedicamentos.dose.GeradorDeDosesService;
 import br.com.controlemedicamentos.dose.StatusDose;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TextoReceita;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.medicamento.Medicamento;
 import br.com.controlemedicamentos.medicamento.MedicamentoRepository;
 import br.com.controlemedicamentos.paciente.AcessoPacienteService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +34,12 @@ public class PosologiaService {
     private final AcessoPacienteService acesso;
     private final Clock relogio;
 
+    private final HistoricoService historico;
+
     public PosologiaService(PosologiaRepository posologias, MedicamentoRepository medicamentos, DoseRepository doses,
-                            GeradorDeDosesService gerador, AcessoPacienteService acesso, Clock relogio) {
+                            GeradorDeDosesService gerador, AcessoPacienteService acesso, HistoricoService historico,
+                            Clock relogio) {
+        this.historico = historico;
         this.posologias = posologias;
         this.medicamentos = medicamentos;
         this.doses = doses;
@@ -49,7 +58,13 @@ public class PosologiaService {
         }
         ZoneId fuso = med.getPaciente().getFusoHorario();
         LocalDate inicio = req.dataInicio() != null ? req.dataInicio() : LocalDate.ofInstant(relogio.instant(), fuso);
-        return salvarEGerar(montar(med, req, inicio));
+        Posologia nova = montar(med, req, inicio);
+        evento(med, TipoEvento.RECEITA_CADASTRADA, usuarioId, TextoReceita.de(nova));
+        return salvarEGerar(nova);
+    }
+
+    private void evento(Medicamento med, TipoEvento tipo, UUID usuarioId, String texto) {
+        historico.registrar(med.getPaciente(), tipo, usuarioId, DetalheEvento.remedio(med, texto), relogio.instant());
     }
 
     /**
@@ -78,6 +93,7 @@ public class PosologiaService {
         Posologia nova = montar(med, req, inicio);
         antiga.encerrar();
         doses.excluirPendentesFuturas(antiga.getId(), relogio.instant());
+        evento(med, TipoEvento.RECEITA_MUDOU, usuarioId, TextoReceita.de(nova));
         return salvarEGerar(nova);
     }
 
@@ -143,6 +159,7 @@ public class PosologiaService {
         }
         p.encerrar();
         doses.excluirPendentesFuturas(posologiaId, relogio.instant());
+        evento(p.getMedicamento(), TipoEvento.RECEITA_ENCERRADA, usuarioId, null);
         return resposta(posologias.findById(posologiaId).orElseThrow());
     }
 

@@ -3,6 +3,7 @@ package br.com.controlemedicamentos.notificacao;
 import br.com.controlemedicamentos.dose.Dose;
 import br.com.controlemedicamentos.medicamento.Estoque;
 import br.com.controlemedicamentos.medicamento.Medicamento;
+import br.com.controlemedicamentos.medicamento.UnidadeMedida;
 import br.com.controlemedicamentos.paciente.Paciente;
 import org.springframework.stereotype.Component;
 
@@ -81,9 +82,13 @@ public class TextosNotificacao {
     }
 
     public static String quantidade(BigDecimal qtd, Medicamento med) {
+        return quantidade(qtd, med.getUnidade());
+    }
+
+    public static String quantidade(BigDecimal qtd, UnidadeMedida unidadeMedida) {
         String numero = qtd.stripTrailingZeros().toPlainString().replace('.', ',');
         boolean plural = qtd.compareTo(BigDecimal.ONE) != 0;
-        String unidade = switch (med.getUnidade()) {
+        String unidade = switch (unidadeMedida) {
             case COMPRIMIDO -> plural ? "comprimidos" : "comprimido";
             case CAPSULA -> plural ? "cápsulas" : "cápsula";
             case ML -> "mL";

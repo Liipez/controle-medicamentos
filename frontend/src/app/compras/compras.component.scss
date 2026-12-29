@@ -1,0 +1,44 @@
+:host { display: block; }
+
+h2 { margin-bottom: 4px; }
+
+.sub {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.paciente { margin-top: 20px; }
+
+h3 { margin: 0 0 8px; }
+
+.item + .item { margin-top: 8px; }
+
+.item.acabou { border-left: 4px solid var(--vermelho-tarja); }
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.quando { font-weight: 600; color: #8a5a00; }
+.acabou .quando { color: var(--vermelho-tarja); }
+
+.comprar {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.comprei { margin-top: 10px; }
+
+.vazio {
+  margin-top: 24px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.whatsapp {
+  display: flex;
+  width: 100%;
+  margin-top: 24px;
+}

@@ -1,12 +1,17 @@
 package br.com.controlemedicamentos.medicamento;
 
 import br.com.controlemedicamentos.compartilhado.RegraNegocioException;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.notificacao.ConsultaEstoque;
 import br.com.controlemedicamentos.usuario.Usuario;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.util.UUID;
 
 /**
@@ -22,8 +27,14 @@ public class EstoqueService {
     private final AcessoMedicamento acesso;
     private final ConsultaEstoque consultaEstoque;
 
+    private final HistoricoService historico;
+    private final Clock relogio;
+
     public EstoqueService(EstoqueRepository estoques, MovimentacaoEstoqueRepository movimentacoes,
-                          UsuarioRepository usuarios, AcessoMedicamento acesso, ConsultaEstoque consultaEstoque) {
+                          UsuarioRepository usuarios, AcessoMedicamento acesso, ConsultaEstoque consultaEstoque,
+                          HistoricoService historico, Clock relogio) {
+        this.historico = historico;
+        this.relogio = relogio;
         this.estoques = estoques;
         this.movimentacoes = movimentacoes;
         this.usuarios = usuarios;
@@ -42,6 +53,8 @@ public class EstoqueService {
         Medicamento med = editavelEAtivo(usuarioId, medicamentoId);
         Estoque estoque = estoqueDe(med);
         movimentacoes.save(MovimentacaoEstoque.entrada(estoque, req.quantidade(), usuario(usuarioId), req.observacao()));
+        historico.registrar(med.getPaciente(), TipoEvento.ESTOQUE_ENTRADA, usuario(usuarioId),
+                DetalheEvento.estoque(med, req.quantidade()), relogio.instant());
         return resposta(med, estoque);
     }
 
@@ -51,6 +64,8 @@ public class EstoqueService {
         Estoque estoque = estoqueDe(med);
         // Se o ajuste deixaria o saldo negativo, Estoque.aplicar recusa (422)
         movimentacoes.save(MovimentacaoEstoque.ajuste(estoque, req.quantidade(), usuario(usuarioId), req.motivo()));
+        historico.registrar(med.getPaciente(), TipoEvento.ESTOQUE_AJUSTE, usuario(usuarioId),
+                DetalheEvento.estoque(med, estoque.getQuantidade()), relogio.instant());
         return resposta(med, estoque);
     }
 

@@ -32,6 +32,13 @@
     <mat-icon>group</mat-icon>
     <span>Pacientes</span>
   </a>
+  <a routerLink="/compras" routerLinkActive="ativo">
+    <mat-icon>shopping_cart</mat-icon>
+    <span>Compras</span>
+    @if (compras.quantos() > 0) {
+      <span class="numero" [attr.aria-label]="compras.quantos() + ' para comprar'">{{ compras.quantos() }}</span>
+    }
+  </a>
   <a routerLink="/convites" routerLinkActive="ativo">
     <mat-icon>mail</mat-icon>
     <span>Convites</span>

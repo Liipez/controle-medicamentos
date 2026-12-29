@@ -37,6 +37,9 @@
     }
   </div>
 
+  <h3>Calendário do mês</h3>
+  <app-calendario [pacienteId]="pacienteId()" />
+
   <h3>Por remédio</h3>
   @for (m of p.porMedicamento; track m.medicamento) {
     <div class="remedio">
