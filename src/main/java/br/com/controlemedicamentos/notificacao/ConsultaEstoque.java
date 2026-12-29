@@ -35,8 +35,12 @@ public class ConsultaEstoque {
         if (estoque == null) {
             return Optional.empty();
         }
+        return consumo(med).diasRestantes(estoque.getQuantidade());
+    }
+
+    /** Quanto o paciente gasta por dia deste remédio, pelas receitas em uso hoje. */
+    public ConsumoDiario consumo(Medicamento med) {
         LocalDate hoje = LocalDate.ofInstant(relogio.instant(), med.getPaciente().getFusoHorario());
-        return ConsumoDiario.de(posologias.findByMedicamentoIdAndAtivaTrue(med.getId()), hoje)
-                .diasRestantes(estoque.getQuantidade());
+        return ConsumoDiario.de(posologias.findByMedicamentoIdAndAtivaTrue(med.getId()), hoje);
     }
 }
