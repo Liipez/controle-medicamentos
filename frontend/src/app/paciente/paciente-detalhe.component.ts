@@ -8,6 +8,7 @@ import { dataBr, Paciente, PacienteRequest } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { RemediosComponent } from '../medicamento/remedios.component';
+import { HistoricoComponent } from '../historico/historico.component';
 import { PainelComponent } from '../painel/painel.component';
 import { PessoasComponent } from '../vinculo/pessoas.component';
 import { AgendaPacienteComponent } from './agenda-paciente.component';
@@ -15,9 +16,9 @@ import { EditarPacienteDialogComponent } from './editar-paciente-dialog.componen
 import { ExcluirPacienteDialogComponent } from './excluir-paciente-dialog.component';
 import { PacienteService } from './paciente.service';
 
-const ABAS = ['hoje', 'remedios', 'painel', 'pessoas'];
+const ABAS = ['hoje', 'remedios', 'painel', 'pessoas', 'historico'];
 
-/** A página de um paciente, com as abas Hoje, Remédios, Painel e Pessoas. */
+/** A página de um paciente, com as abas Hoje, Remédios, Painel, Pessoas e Histórico. */
 @Component({
   selector: 'app-paciente-detalhe',
   imports: [
@@ -29,6 +30,7 @@ const ABAS = ['hoje', 'remedios', 'painel', 'pessoas'];
     RemediosComponent,
     PainelComponent,
     PessoasComponent,
+    HistoricoComponent,
   ],
   template: `
     <a mat-button routerLink="/pacientes" class="voltar">
@@ -76,6 +78,11 @@ const ABAS = ['hoje', 'remedios', 'painel', 'pessoas'];
       <mat-tab label="Pessoas">
         <ng-template matTabContent>
           <div class="aba"><app-pessoas [pacienteId]="id()" [temAcessoProprio]="paciente()?.temAcessoProprio ?? false" /></div>
+        </ng-template>
+      </mat-tab>
+      <mat-tab label="Histórico">
+        <ng-template matTabContent>
+          <div class="aba"><app-historico [pacienteId]="id()" /></div>
         </ng-template>
       </mat-tab>
     </mat-tab-group>

@@ -239,6 +239,20 @@ export interface Painel {
   }[];
 }
 
+/** Uma linha do histórico (HistoricoService.EventoResponse). `quando` vem no fuso do paciente. */
+export interface EventoHistorico {
+  id: string;
+  quando: string;
+  dia: string;
+  frase: string;
+}
+
+/** Uma página do histórico, do mais novo para o mais antigo. */
+export interface Historico {
+  eventos: EventoHistorico[];
+  temMais: boolean;
+}
+
 /** O que cada pessoa pode fazer com o paciente (PermissoesRequest.java). */
 export interface Permissoes {
   podeEditar: boolean;
