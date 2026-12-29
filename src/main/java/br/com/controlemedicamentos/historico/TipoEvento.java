@@ -1,0 +1,11 @@
+package br.com.controlemedicamentos.historico;
+
+/** O que aconteceu com o paciente. A frase de cada um está em {@link FrasesEvento}. */
+public enum TipoEvento {
+    DOSE_TOMADA, DOSE_PULADA, DOSE_DESFEITA, DOSE_PERDIDA,
+    ESTOQUE_ENTRADA, ESTOQUE_AJUSTE,
+    REMEDIO_CADASTRADO, REMEDIO_EDITADO, REMEDIO_PARADO, REMEDIO_REATIVADO,
+    RECEITA_CADASTRADA, RECEITA_MUDOU, RECEITA_ENCERRADA,
+    PESSOA_CONVIDADA, PESSOA_ENTROU, PESSOA_SAIU, PESSOA_REMOVIDA,
+    PACIENTE_EDITADO
+}
