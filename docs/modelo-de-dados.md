@@ -18,6 +18,8 @@ erDiagram
     DOSE |o--o| MOVIMENTACAO_ESTOQUE : "baixa"
     DOSE ||--o{ NOTIFICACAO : dispara
     USUARIO ||--o{ NOTIFICACAO : recebe
+    PACIENTE ||--o{ EVENTO_PACIENTE : "histórico"
+    USUARIO |o--o{ EVENTO_PACIENTE : "fez"
 
     USUARIO { uuid id PK
               string email UK
@@ -58,6 +60,15 @@ erDiagram
            uuid paciente_id FK
            timestamptz agendada_para
            string status "PENDENTE|TOMADA|PULADA|PERDIDA" }
+    EVENTO_PACIENTE { uuid id PK
+                      uuid paciente_id FK
+                      string tipo "DOSE_TOMADA|ESTOQUE_ENTRADA|RECEITA_MUDOU|..."
+                      timestamptz quando
+                      uuid autor_id FK "nullable (conta apagada ou sistema)"
+                      string medicamento "nome na hora do evento"
+                      numeric quantidade
+                      string texto
+                      uuid origem_id "só na cópia do passado" }
     NOTIFICACAO { uuid id PK
                   string chave_idempotencia UK
                   string tipo
@@ -76,6 +87,14 @@ erDiagram
 | V5 | `dose` + FK de `movimentacao_estoque.dose_id` |
 | V6 | `notificacao` (outbox com idempotência) |
 | V7 | `shedlock` |
+| V8 | desfazer dose (estorno no estoque) |
+| V9 | minha conta (tokens anteriores à troca de senha deixam de valer) |
+| V10 | `redefinicao_senha` (Esqueci minha senha) |
+| V11 | convite para quem ainda não tem conta |
+| V12 | um só "próprio paciente" por paciente |
+| V13 | `inscricao_push` (aviso no celular) |
+| V14 | `evento_paciente` (histórico: quem fez o quê) |
+| V15 | migration Java: copia para o histórico o que já tinha acontecido (doses, estoque, remédios e receitas), sem duplicar (`UNIQUE (tipo, origem_id)`) |
 
 ## Decisões
 
@@ -95,6 +114,7 @@ erDiagram
 | Duplo clique em "tomei" dá baixa dupla no estoque | índice único parcial em `movimentacao_estoque(dose_id) WHERE tipo = 'BAIXA_DOSE'` |
 | Lembrete reenviado após falha ou restart | `UNIQUE (chave_idempotencia)`: insere antes de enviar e só envia se inseriu |
 | Duas instâncias rodando o mesmo job | ShedLock (tabela `shedlock`) |
+| Cópia do histórico rodar de novo | índice único parcial `evento_paciente(tipo, origem_id)` + `ON CONFLICT DO NOTHING` |
 
 **Concorrência.** `dose.versao` e `estoque.versao` servem para `@Version`. Assim, o usuário marcando "tomei" e o job marcando "perdida" ao mesmo tempo não se sobrescrevem.
 
