@@ -4,8 +4,12 @@ import br.com.controlemedicamentos.compartilhado.AcessoNegadoException;
 import br.com.controlemedicamentos.compartilhado.ConflitoException;
 import br.com.controlemedicamentos.compartilhado.RecursoNaoEncontradoException;
 import br.com.controlemedicamentos.compartilhado.RegraNegocioException;
+import br.com.controlemedicamentos.historico.DetalheEvento;
+import br.com.controlemedicamentos.historico.HistoricoService;
+import br.com.controlemedicamentos.historico.TipoEvento;
 import br.com.controlemedicamentos.usuario.Usuario;
 import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,8 +42,12 @@ public class VinculoService {
     private final AcessoPacienteService acesso;
     private final Clock relogio;
 
+    private final HistoricoService historico;
+
     public VinculoService(VinculoCuidadoRepository vinculos, UsuarioRepository usuarios,
-                          PacienteRepository pacientes, AcessoPacienteService acesso, Clock relogio) {
+                          PacienteRepository pacientes, AcessoPacienteService acesso, HistoricoService historico,
+                          Clock relogio) {
+        this.historico = historico;
         this.vinculos = vinculos;
         this.pacientes = pacientes;
         this.usuarios = usuarios;
@@ -71,6 +79,7 @@ public class VinculoService {
             VinculoCuidado convite = VinculoCuidado.conviteParaEmail(email, meu.getPaciente(), req.papel(),
                     meu.getUsuario(), req.podeEditar());
             convite.alterarPermissoes(req.podeEditar(), req.podeRegistrarDose(), req.recebeAlertas());
+            evento(meu.getPaciente(), TipoEvento.PESSOA_CONVIDADA, usuarioId, email);
             return VinculoResponse.de(vinculos.save(convite));
         }
         if (convidado.getId().equals(usuarioId)) {
@@ -92,7 +101,12 @@ public class VinculoService {
         VinculoCuidado convite = VinculoCuidado.convite(convidado, meu.getPaciente(), req.papel(),
                 meu.getUsuario(), req.podeEditar());
         convite.alterarPermissoes(req.podeEditar(), req.podeRegistrarDose(), req.recebeAlertas());
+        evento(meu.getPaciente(), TipoEvento.PESSOA_CONVIDADA, usuarioId, convidado.getNome());
         return VinculoResponse.de(vinculos.save(convite));
+    }
+
+    private void evento(Paciente paciente, TipoEvento tipo, UUID autorId, String texto) {
+        historico.registrar(paciente, tipo, autorId, DetalheEvento.texto(texto), relogio.instant());
     }
 
     /** Conta nova: os convites guardados pelo e-mail dela passam a ser dela (aparecem em Convites). */
@@ -132,6 +146,7 @@ public class VinculoService {
             convite.getPaciente().ligarConta(convite.getUsuario());
         }
         convite.aceitar(relogio.instant());
+        evento(convite.getPaciente(), TipoEvento.PESSOA_ENTROU, usuarioId, null);
         return VinculoResponse.de(convite);
     }
 
@@ -168,6 +183,12 @@ public class VinculoService {
             alvo.getPaciente().desligarConta();
         }
         alvo.revogar(relogio.instant());
+        if (souEu) {
+            evento(alvo.getPaciente(), TipoEvento.PESSOA_SAIU, usuarioId, null);
+        } else {
+            String quem = alvo.getUsuario() != null ? alvo.getUsuario().getNome() : alvo.getEmailConvidado();
+            evento(alvo.getPaciente(), TipoEvento.PESSOA_REMOVIDA, usuarioId, quem);
+        }
     }
 
     private VinculoCuidado exigirResponsavel(UUID usuarioId, UUID pacienteId) {

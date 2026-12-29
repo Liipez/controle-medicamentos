@@ -104,7 +104,7 @@ public class AvisosDoseService {
         if (dose == null || !dose.marcarPerdidaSeExpirou(agora)) {
             return false;
         }
-        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_PERDIDA, null, DetalheEvento.dose(dose, null), agora);
+        historico.registrar(dose.getPaciente(), TipoEvento.DOSE_PERDIDA, (Usuario) null, DetalheEvento.dose(dose, null), agora);
         Instant fimTolerancia = dose.getAgendadaPara().plus(Duration.ofMinutes(dose.getPosologia().getToleranciaMinutos()));
         if (Duration.between(fimTolerancia, agora).compareTo(maxAtrasoAlerta) <= 0) {
             List<Usuario> familia = usuarios(vinculos.findByPacienteIdAndStatusAndRecebeAlertasTrue(

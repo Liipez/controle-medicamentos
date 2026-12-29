@@ -3,6 +3,8 @@ package br.com.controlemedicamentos.historico;
 import br.com.controlemedicamentos.paciente.AcessoPacienteService;
 import br.com.controlemedicamentos.paciente.Paciente;
 import br.com.controlemedicamentos.usuario.Usuario;
+import br.com.controlemedicamentos.usuario.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +21,18 @@ public class HistoricoService {
 
     private final EventoPacienteRepository eventos;
     private final AcessoPacienteService acesso;
+    private final UsuarioRepository usuarios;
 
-    public HistoricoService(EventoPacienteRepository eventos, AcessoPacienteService acesso) {
+    public HistoricoService(EventoPacienteRepository eventos, AcessoPacienteService acesso, UsuarioRepository usuarios) {
         this.eventos = eventos;
         this.acesso = acesso;
+        this.usuarios = usuarios;
+    }
+
+    /** O mesmo, para quem só tem o id de quem fez (o usuário logado). */
+    @Transactional
+    public void registrar(Paciente paciente, TipoEvento tipo, UUID autorId, DetalheEvento detalhe, Instant quando) {
+        registrar(paciente, tipo, usuarios.getReferenceById(autorId), detalhe, quando);
     }
 
     /** @param autor quem fez; nulo quando foi o próprio sistema (dose não marcada) */
