@@ -53,13 +53,7 @@ public class PainelService {
 
         RelatorioAdesao r = relatorios.montar(usuarioId, pacienteId, de, ate);
 
-        Map<LocalDate, List<Dose>> doDia = r.doses().stream().collect(Collectors.groupingBy(
-                d -> LocalDate.ofInstant(d.getAgendadaPara(), fuso)));
-        List<PainelResponse.Dia> porDia = new ArrayList<>();
-        for (LocalDate dia = de; !dia.isAfter(ate); dia = dia.plusDays(1)) {
-            porDia.add(new PainelResponse.Dia(dia,
-                    PainelResponse.Numeros.de(ResumoAdesao.de(doDia.getOrDefault(dia, List.of())))));
-        }
+        List<PainelResponse.Dia> porDia = porDia(r.doses(), fuso, de, ate);
 
         List<PainelResponse.Remedio> porMedicamento = r.porMedicamento().stream()
                 .map(p -> new PainelResponse.Remedio(p.medicamento(), PainelResponse.Numeros.de(p.resumo())))
@@ -73,5 +67,17 @@ public class PainelService {
 
         return new PainelResponse(pacienteId, paciente.getNome(), de, ate,
                 PainelResponse.Numeros.de(r.geral()), porDia, porMedicamento, estoqueBaixo);
+    }
+
+    /** Um item por dia de {@code de} a {@code ate}, inclusive os dias sem dose; o dia é o do fuso do paciente. */
+    static List<PainelResponse.Dia> porDia(List<Dose> doses, ZoneId fuso, LocalDate de, LocalDate ate) {
+        Map<LocalDate, List<Dose>> doDia = doses.stream().collect(Collectors.groupingBy(
+                d -> LocalDate.ofInstant(d.getAgendadaPara(), fuso)));
+        List<PainelResponse.Dia> dias = new ArrayList<>();
+        for (LocalDate dia = de; !dia.isAfter(ate); dia = dia.plusDays(1)) {
+            dias.add(new PainelResponse.Dia(dia,
+                    PainelResponse.Numeros.de(ResumoAdesao.de(doDia.getOrDefault(dia, List.of())))));
+        }
+        return dias;
     }
 }
