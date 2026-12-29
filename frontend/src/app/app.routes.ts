@@ -66,6 +66,11 @@ export const routes: Routes = [
           import('./medicamento/medicamento-detalhe.component').then((m) => m.MedicamentoDetalheComponent),
       },
       {
+        path: 'compras',
+        title: 'Compras',
+        loadComponent: () => import('./compras/compras.component').then((m) => m.ComprasComponent),
+      },
+      {
         path: 'convites',
         title: 'Convites',
         loadComponent: () => import('./vinculo/convites.component').then((m) => m.ConvitesComponent),

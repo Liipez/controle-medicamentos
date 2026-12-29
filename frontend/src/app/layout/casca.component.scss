@@ -54,6 +54,24 @@
     color: var(--mat-sys-on-surface-variant);
     text-decoration: none;
     font-size: 0.875rem;
+    position: relative;
+  }
+
+  // Quantos remédios estão na lista de compras
+  .numero {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 8px);
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--vermelho-tarja);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
   }
 
   mat-icon {

@@ -261,6 +261,25 @@ export interface Calendario {
   dias: { data: string; numeros: Numeros }[];
 }
 
+/** Um remédio da lista de compras (ComprasResponse.Item). */
+export interface ItemCompra {
+  medicamentoId: string;
+  nome: string;
+  unidade: UnidadeMedida;
+  estoque: number;
+  diasRestantes: number;
+  /** Quanto falta para 30 dias de uso, já arredondado para cima. */
+  comprar: number;
+  podeEditar: boolean;
+}
+
+/** O que comprar para um paciente (ComprasResponse.java). */
+export interface ComprasPaciente {
+  pacienteId: string;
+  paciente: string;
+  itens: ItemCompra[];
+}
+
 /** O que cada pessoa pode fazer com o paciente (PermissoesRequest.java). */
 export interface Permissoes {
   podeEditar: boolean;

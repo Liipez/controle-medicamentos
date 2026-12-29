@@ -1,0 +1,37 @@
+<h2>Compras</h2>
+<p class="sub">O que acaba nesta semana. A quantidade dá para 30 dias.</p>
+
+@if (lista(); as l) {
+  @for (p of l; track p.pacienteId) {
+    <section class="paciente">
+      <h3>{{ p.paciente }}</h3>
+      @for (i of p.itens; track i.medicamentoId) {
+        <mat-card appearance="outlined" class="item" [class.acabou]="i.diasRestantes <= 0">
+          <mat-card-content>
+            <div class="linha">
+              <strong>{{ i.nome }}</strong>
+              <span class="quando">{{ quandoAcaba(i.diasRestantes) }}</span>
+            </div>
+            <div class="sub">Tem {{ quantidadeTexto(i.estoque, i.unidade) }}</div>
+            <div class="comprar">Comprar {{ quantidadeTexto(i.comprar, i.unidade) }} (para 30 dias)</div>
+            @if (i.podeEditar) {
+              <button mat-stroked-button class="comprei" (click)="comprei(i)">
+                <mat-icon>add_shopping_cart</mat-icon>
+                Comprei
+              </button>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+  } @empty {
+    <p class="vazio">Nada para comprar nesta semana.</p>
+  }
+
+  @if (linkWhatsApp(); as link) {
+    <a mat-flat-button class="whatsapp" [href]="link" target="_blank" rel="noopener">
+      <mat-icon>send</mat-icon>
+      Mandar no WhatsApp
+    </a>
+  }
+}
