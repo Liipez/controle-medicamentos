@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { EventoHistorico, horaDe } from '../core/api';
+import { diaCurto, EventoHistorico, hojeNoCelular, horaDe } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { HistoricoService } from './historico.service';
@@ -9,8 +9,6 @@ interface GrupoDoDia {
   titulo: string;
   eventos: EventoHistorico[];
 }
-
-const DIAS_DA_SEMANA = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 
 /** Etapa 3: tudo o que aconteceu com o paciente, quem fez e quando, do mais novo para o mais antigo. */
 @Component({
@@ -73,17 +71,15 @@ export class HistoricoComponent implements OnInit {
 
 /** "Hoje", "Ontem" ou "sex., 26/12". O "hoje" é o do celular. */
 function tituloDoDia(dia: string): string {
-  const [a, m, d] = dia.split('-').map(Number);
-  const data = new Date(a, m - 1, d);
-  const agora = new Date();
-  const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  const diferenca = Math.round((hoje.getTime() - data.getTime()) / 86_400_000);
-  if (diferenca === 0) {
+  const hoje = hojeNoCelular();
+  if (dia === hoje) {
     return 'Hoje';
   }
-  if (diferenca === 1) {
+  const [a, m, d] = hoje.split('-').map(Number);
+  const ontem = new Date(a, m - 1, d - 1);
+  const p = (n: number) => String(n).padStart(2, '0');
+  if (dia === `${ontem.getFullYear()}-${p(ontem.getMonth() + 1)}-${p(ontem.getDate())}`) {
     return 'Ontem';
   }
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${DIAS_DA_SEMANA[data.getDay()]}, ${p(d)}/${p(m)}`;
+  return diaCurto(dia);
 }

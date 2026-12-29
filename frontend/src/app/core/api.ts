@@ -253,6 +253,14 @@ export interface Historico {
   temMais: boolean;
 }
 
+/** Um mês do calendário (CalendarioResponse.java); mês como "2026-12". */
+export interface Calendario {
+  mes: string;
+  primeiroMes: string;
+  mesAtual: string;
+  dias: { data: string; numeros: Numeros }[];
+}
+
 /** O que cada pessoa pode fazer com o paciente (PermissoesRequest.java). */
 export interface Permissoes {
   podeEditar: boolean;
@@ -269,6 +277,21 @@ export interface ConviteRequest extends Permissoes {
 /** "08:00:00" ou "08:00" → "08:00" */
 export function horaCurta(hora: string): string {
   return hora.substring(0, 5);
+}
+
+const DIAS_DA_SEMANA = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+
+/** "2026-12-25" → "sex., 25/12" */
+export function diaCurto(data: string): string {
+  const [a, m, d] = data.split('-').map(Number);
+  return `${DIAS_DA_SEMANA[new Date(a, m - 1, d).getDay()]}, ${data.substring(8, 10)}/${data.substring(5, 7)}`;
+}
+
+/** Hoje no relógio do celular, como "2026-12-21". */
+export function hojeNoCelular(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 /** "1945-03-10" → "10/03/1945" */

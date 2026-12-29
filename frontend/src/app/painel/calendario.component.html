@@ -1,0 +1,40 @@
+<div class="cabecalho">
+  <button mat-icon-button aria-label="Mês anterior" [disabled]="!podeVoltar()" (click)="mudarMes(-1)">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <span class="titulo">{{ titulo() }}</span>
+  <button mat-icon-button aria-label="Próximo mês" [disabled]="!podeAvancar()" (click)="mudarMes(1)">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+
+<div class="semana" aria-hidden="true">
+  @for (d of semana; track $index) {
+    <span>{{ d }}</span>
+  }
+</div>
+
+<div class="grade">
+  @for (v of vazias(); track $index) {
+    <span class="vazia"></span>
+  }
+  @for (c of celulas(); track c.data) {
+    <button
+      class="dia"
+      [class]="c.cor"
+      [class.hoje]="c.hoje"
+      [attr.aria-label]="c.rotulo"
+      [disabled]="c.futuro"
+      (click)="abrirDia(c)"
+    >
+      {{ c.dia }}
+    </button>
+  }
+</div>
+
+<ul class="legenda">
+  <li><span class="bolinha verde"></span>90% ou mais</li>
+  <li><span class="bolinha amarelo"></span>60% a 89%</li>
+  <li><span class="bolinha vermelho"></span>menos de 60%</li>
+  <li><span class="bolinha cinza"></span>sem dose ou ainda não chegou</li>
+</ul>

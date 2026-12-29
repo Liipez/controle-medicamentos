@@ -7,12 +7,13 @@ import { dataBr, Numeros, Painel } from '../core/api';
 import { AvisosService } from '../core/avisos.service';
 import { lerProblema } from '../core/problema';
 import { diasTexto, quantidadeTexto } from '../medicamento/unidades';
+import { CalendarioComponent } from './calendario.component';
 import { PainelService } from './painel.service';
 
 /** Missão F4: a adesão do paciente (quanto das doses foi tomado), dia a dia e por remédio. */
 @Component({
   selector: 'app-painel',
-  imports: [MatButtonModule, MatButtonToggleModule, MatCardModule, MatIconModule],
+  imports: [MatButtonModule, MatButtonToggleModule, MatCardModule, MatIconModule, CalendarioComponent],
   templateUrl: './painel.component.html',
   styleUrl: './painel.component.scss',
 })
