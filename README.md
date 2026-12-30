@@ -2,8 +2,9 @@
 
 ![CI](https://github.com/Liipez/controle-medicamentos/actions/workflows/ci.yml/badge.svg)
 
-API para cuidadores (ou o próprio idoso) cadastrarem medicamentos e horários, registrarem cada dose
-e avisarem a família quando uma dose é perdida ou o remédio está acabando.
+API (Spring Boot) e app web instalável (Angular) para cuidadores, ou o próprio idoso, cadastrarem
+medicamentos e horários, registrarem cada dose e avisarem a família quando uma dose é perdida ou o
+remédio está acabando.
 
 > ⚠️ **Este app não fornece orientação médica.** Ele apenas organiza o que foi prescrito pelo médico.
 
@@ -133,7 +134,7 @@ Pacotes por funcionalidade, não por camada:
 
 ```
 br.com.controlemedicamentos
-├── auth/         cadastro, login, emissão de JWT
+├── auth/           cadastro, login, emissão de JWT
 ├── config/         segurança (JWT), agendamento (ShedLock), OpenAPI
 ├── compartilhado/  base de auditoria, criptografia de campo (AES-GCM), conversores
 ├── usuario/        Usuario, Consentimento (LGPD)
@@ -152,8 +153,8 @@ br.com.controlemedicamentos
 Detalhes e diagrama ER em [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).
 
 - **Posologia guarda a regra; dose guarda o instante.** A conversão fica em `CalculadoraHorarios`,
-  uma classe pura testada com fusos e horário de verão. Horário local + fuso na regra, `Instant`
-  Na dose fica o instante exato. Uso contínuo é resolvido com uma janela deslizante: um job diário
+  uma classe pura testada com fusos e horário de verão. A regra guarda horário local + fuso; na dose fica o
+  instante exato (`Instant`). Uso contínuo é resolvido com uma janela deslizante: um job diário
   mantém as doses criadas até 7 dias à frente, continuando de onde parou.
 - **Idempotência garantida pelo banco**, não só pelo código: gerar doses, dar baixa no estoque e
   enviar lembretes usam chaves únicas + `INSERT ... ON CONFLICT DO NOTHING`. O ShedLock evita que
