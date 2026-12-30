@@ -20,6 +20,8 @@ erDiagram
     USUARIO ||--o{ NOTIFICACAO : recebe
     PACIENTE ||--o{ EVENTO_PACIENTE : "histórico"
     USUARIO |o--o{ EVENTO_PACIENTE : "fez"
+    USUARIO ||--o{ REDEFINICAO_SENHA : "pede"
+    USUARIO ||--o{ INSCRICAO_PUSH : "avisos no celular"
 
     USUARIO { uuid id PK
               string email UK
@@ -60,6 +62,16 @@ erDiagram
            uuid paciente_id FK
            timestamptz agendada_para
            string status "PENDENTE|TOMADA|PULADA|PERDIDA" }
+    REDEFINICAO_SENHA { uuid id PK
+                        uuid usuario_id FK
+                        string token_hash UK
+                        timestamptz expira_em
+                        timestamptz usado_em "null = ainda não usado" }
+    INSCRICAO_PUSH { uuid id PK
+                     uuid usuario_id FK
+                     string endpoint UK
+                     string p256dh
+                     string auth }
     EVENTO_PACIENTE { uuid id PK
                       uuid paciente_id FK
                       string tipo "DOSE_TOMADA|ESTOQUE_ENTRADA|RECEITA_MUDOU|..."
